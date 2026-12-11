@@ -91,7 +91,7 @@ def make_handler(service, token):
                     return self.send_json({"error":"Not found"},404)
                 pid,action = parts[2:]
                 operations = {"preview":service.preview,"propose":service.propose,"rewrite":service.rewrite,
-                              "commit":service.commit,"generate":service.generate}
+                              "commit":service.commit,"generate":service.generate,"annotate":service.annotate}
                 if action in operations:
                     return self.send_json(operations[action](pid,data))
                 if action == "branch":
@@ -116,6 +116,7 @@ def make_handler(service, token):
 
 def main():
     load_env(ROOT / ".env")
+    load_env(ROOT / "backend_new/.env")
     parser = argparse.ArgumentParser(description="PlayWithOC v2 local event graph lab")
     parser.add_argument("--port",type=int,default=int(os.getenv("PLAYWITHOC_PORT","8020")))
     parser.add_argument("--db",default=str(ROOT/"data"/"workspace.sqlite3"))

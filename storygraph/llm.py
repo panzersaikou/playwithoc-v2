@@ -1,5 +1,6 @@
 """Optional OpenAI-compatible Chat Completions adapter. Never fabricates a model response."""
 import json
+import importlib.util
 import os
 from pathlib import Path
 import urllib.error
@@ -28,7 +29,8 @@ def load_env(path):
             k = k[7:]
         if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
             v = v[1:-1]
-        if k in {"LLM_BASE_URL","LLM_API_KEY","LLM_MODEL","LLM_TIMEOUT","PLAYWITHOC_PORT"}:
+        if k in {"LLM_BASE_URL","LLM_API_KEY","LLM_MODEL","LLM_TIMEOUT","PLAYWITHOC_PORT",
+                  "LLM_PROVIDER", "LLM_TEMPERATURE", "LLM_RETRIES", "LLM_RETRY_DELAY"} or k.startswith(("DEEPSEEK_", "AIGC_", "STORY_", "NEO4J_")):
             os.environ.setdefault(k,v)
 
 
@@ -38,10 +40,21 @@ class Model:
         self.base = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
         self.model = os.getenv("LLM_MODEL", "")
         self.timeout = float(os.getenv("LLM_TIMEOUT", "90"))
+        self.legacy_client = None
+        if not (self.key and self.model) and (os.getenv('LLM_PROVIDER') in ('deepseek', 'aigc') or
+                                              os.getenv('DEEPSEEK_API_KEY') or os.getenv('AIGC_API_KEY')):
+            path = Path(__file__).resolve().parents[1] / 'backend_new/gpt_client/llm_client.py'
+            spec = importlib.util.spec_from_file_location('playwithoc_inherited_llm', path)
+            self.legacy_client = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(self.legacy_client)
+            config = self.legacy_client.describe_llm_config()
+            provider = config['provider']
+            self.model = config['aigc_model'] if provider == 'aigc' else config['deepseek_model']
+            self.key = (os.getenv('AIGC_API_KEY') or os.getenv('DEEPSEEK_API_KEY', '')) if provider == 'aigc' else os.getenv('DEEPSEEK_API_KEY', '')
 
     @property
     def configured(self):
-        return bool(self.key and self.model)
+        return bool(self.key and self.key != 'replace_me' and self.model)
 
     def status(self):
         return {"configured":self.configured,"model":self.model or None,
@@ -49,7 +62,15 @@ class Model:
 
     def call(self, system, data):
         if not self.configured:
-            raise ModelUnavailable("Set LLM_API_KEY and LLM_MODEL in .env, then restart. No model request was made.")
+            raise ModelUnavailable("Set LLM_API_KEY and LLM_MODEL, or reuse LLM_PROVIDER and DEEPSEEK_/AIGC_ settings in .env, then restart. No model request was made.")
+        if self.legacy_client is not None:
+            try:
+                out = self.legacy_client.call_single_json(system, json.dumps(data, ensure_ascii=False), max_tokens=12000)
+                if not isinstance(out, dict):
+                    raise ValueError('Non-object response')
+                return out
+            except Exception:
+                raise ModelUnavailable('Inherited model API failed; check the original provider settings. No graph candidate was saved.') from None
         if not self.base.startswith("https://") and not self.base.startswith(("http://localhost:","http://127.0.0.1:")):
             raise ModelUnavailable("LLM_BASE_URL must use HTTPS (or a local development server)")
         payload = {"model":self.model,"messages":[{"role":"system","content":system},
@@ -149,3 +170,40 @@ class Model:
         if out.get("ok") is not True or not isinstance(out.get("issues"),list):
             raise ValidationError("Text/graph verification failed: " + "; ".join(str(x)[:160] for x in out.get("issues",[])[:4]))
         return {"status":"model_checked", "model":self.model, "guarantee":"Heuristic model check, not a formal proof"}
+
+    def annotate(self, story):
+        """Add contracts to existing prose; never regenerate or replace that prose."""
+        out = self.call(self._contract() +
+                        'Annotate the EXISTING story, preserving every event ID, text, order and status. '
+                        'Return {events:[{id,requires,effects,references,important,importance_reason,location_id}], '
+                        'new_locations:[], initial_facts:[]}. Do not return rewritten prose. '
+                        'Only use initial_facts explicitly established in the starting setup, never facts learned in later events. '
+                        'Use the same fact keys for a fact across events. Only necessary causal prerequisites belong in requires. '
+                        'Reuse existing character IDs. New locations must be supported by the existing text.', {'story': story})
+        rows = out.get('events')
+        expected = {e['id'] for e in story['events']}
+        if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
+            raise ValidationError('Annotation must contain event contracts')
+        if len(rows) != len(expected) or {r.get('id') for r in rows} != expected:
+            raise ValidationError('Annotation changed the event identities')
+        updated = deepcopy(story)
+        locations = out.get('new_locations', [])
+        if not isinstance(locations, list):
+            raise ValidationError('new_locations must be a list')
+        updated['locations'].extend(locations)
+        updated['initial_facts'] = out.get('initial_facts', story['initial_facts'])
+        allowed = {'id','requires','effects','references','important','importance_reason','location_id'}
+        indexed = {r['id']: r for r in rows}
+        for event in updated['events']:
+            row = indexed[event['id']]
+            if set(row) - allowed:
+                raise ValidationError('Annotation cannot change prose or other event fields')
+            event.update({k: v for k, v in row.items() if k != 'id'})
+        updated = validate_story(updated)
+        state = materialize(updated)
+        if not all(state['events'][e['id']]['valid'] for e in updated['events'] if e['status'] == 'active'):
+            raise ValidationError('Annotated graph has unsupported prerequisites; original story is unchanged')
+        for event in updated['events']:
+            self.verify(updated, event['id'])
+        updated.setdefault('provenance', {}).update(annotation_status='model_checked', pending_event_ids=[])
+        return updated

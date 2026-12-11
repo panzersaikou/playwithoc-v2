@@ -1,0 +1,259 @@
+{
+  "repository": "panzersaikou/playwithoc-demo",
+  "commit": "52c0cd14a286e89b44a4a6673fbf5421794c2130",
+  "note": "Original application source restored, then extended in v2. Original hashes are provenance, not expected post-edit hashes. Two unreferenced image assets omitted. User runtime data and credentials are not included.",
+  "files": [
+    {
+      "path": "backend_new/.env.example",
+      "original_blob_sha": "83dfb9c74f8250abf0f15c2c76a69896c251cb8e"
+    },
+    {
+      "path": "backend_new/.gitignore",
+      "original_blob_sha": "3b36047cc12b480e629ef230ddf4ca9d73254e73"
+    },
+    {
+      "path": "backend_new/API.md",
+      "original_blob_sha": "d1ac57180064b245546924bc88e98fc4f8740f34"
+    },
+    {
+      "path": "backend_new/DEMO_BACKEND.md",
+      "original_blob_sha": "469ecf81ad96b50a400d75a8da108c5cc7926aa8"
+    },
+    {
+      "path": "backend_new/README.md",
+      "original_blob_sha": "5eae9be8080dc1c233c0996de6e94c9ce71a7ca8"
+    },
+    {
+      "path": "backend_new/app.py",
+      "original_blob_sha": "050b432cbae3ecff94d9d013abbfad1fc5ea0b5c"
+    },
+    {
+      "path": "backend_new/gpt_client/create_oc.py",
+      "original_blob_sha": "5981d34ba725a2b55c2bc3a663c6ba5bbe6fbae8"
+    },
+    {
+      "path": "backend_new/gpt_client/llm_client.py",
+      "original_blob_sha": "5a89aa84be8069298e4e2117d1b85606c8825a24"
+    },
+    {
+      "path": "backend_new/gpt_client/single_round.py",
+      "original_blob_sha": "1afac94a93eeb5eaae9f1e816f275181f7019ea7"
+    },
+    {
+      "path": "backend_new/neo4j_client/save_oc.py",
+      "original_blob_sha": "7fa8cc7ca4041fb4d2084e510532f02216364bc0"
+    },
+    {
+      "path": "backend_new/neo4j_client/save_story.py",
+      "original_blob_sha": "9eef230ed9385e6ea661cda6b06f0adb52609f27"
+    },
+    {
+      "path": "backend_new/neo4j_client/utils.py",
+      "original_blob_sha": "10b47a529480cd3dd2ac5d3d78eab59b46073821"
+    },
+    {
+      "path": "backend_new/paint_client/call_dev.py",
+      "original_blob_sha": "8faeda353552c1c15df594a1394717061ff49bb8"
+    },
+    {
+      "path": "backend_new/requirements.txt",
+      "original_blob_sha": "f026bec556875cf0f745af3a03f85983bd36f211"
+    },
+    {
+      "path": "backend_new/scripts/test_aigc_api.py",
+      "original_blob_sha": "5bf9e939d00d4cf44d5934be61e039a2f4691bf3"
+    },
+    {
+      "path": "backend_new/story_client/demo_workspace_service.py",
+      "original_blob_sha": "9fb73828d2a26a598bd4fee283643b8be9782219"
+    },
+    {
+      "path": "backend_new/story_client/director_service.py",
+      "original_blob_sha": "8793ca51d7834bf673ad70941b5b774335eb6b9f"
+    },
+    {
+      "path": "backend_new/story_client/episode_init_service.py",
+      "original_blob_sha": "556a8fec883f85c806f6258159cc9c1082656d79"
+    },
+    {
+      "path": "backend_new/story_client/episode_init_service_scene.py",
+      "original_blob_sha": "93947cb45cc59ac7ad8fbb13a2b4a8067f5ad8ca"
+    },
+    {
+      "path": "backend_new/story_client/finale_service.py",
+      "original_blob_sha": "36c77899e0b3699265c4e996ae979b75540e744e"
+    },
+    {
+      "path": "backend_new/story_client/finale_service_scene.py",
+      "original_blob_sha": "e9e305cd40c1fe1fe60e6c16b0bea6e6c3dcbf5a"
+    },
+    {
+      "path": "backend_new/story_client/init_service.py",
+      "original_blob_sha": "29f05bbfc3f960bebf0a46177acc59282c3fab4c"
+    },
+    {
+      "path": "backend_new/story_client/init_service_scene.py",
+      "original_blob_sha": "0bbfb790c4dd029fb2837da432d83f7a1f8409de"
+    },
+    {
+      "path": "backend_new/story_client/story_init.py",
+      "original_blob_sha": "86132b6040f42c9704cda5a3315911d460853842"
+    },
+    {
+      "path": "backend_new/story_client/sub_turn_service.py",
+      "original_blob_sha": "f45cdc005dd60161453b4d8c10bb70aa26e8567b"
+    },
+    {
+      "path": "backend_new/story_client/sub_turn_service_scene.py",
+      "original_blob_sha": "c87dc00cfdcdfa8c470ece7f4e3ab54b2d845d5e"
+    },
+    {
+      "path": "backend_new/tests/test_app.py",
+      "original_blob_sha": "53a4aff201010fede751d4a341ae246512ebb609"
+    },
+    {
+      "path": "backend_new/tests/test_demo_workspace_service.py",
+      "original_blob_sha": "85e5d1eb6f5fc1948569eb6ee10da41c2ece97a6"
+    },
+    {
+      "path": "backend_new/tests/test_director_service.py",
+      "original_blob_sha": "785e4d78b72c3598d40fc237e8d3fe944cdc73fc"
+    },
+    {
+      "path": "backend_new/tests/test_turn_service.py",
+      "original_blob_sha": "6abab3208fb33d50a9bcea0df20bca036a50b58b"
+    },
+    {
+      "path": "frontend/interact/.env.example",
+      "original_blob_sha": "c0e75f7a9afd25f8e2ecdf425d6a49399edb3199"
+    },
+    {
+      "path": "frontend/interact/.gitignore",
+      "original_blob_sha": "403adbc1e527906a4aa59558cd582c20bcd1d738"
+    },
+    {
+      "path": "frontend/interact/README.md",
+      "original_blob_sha": "bb5e44e75ad22baac8572d0db40a2c9d4e41d87d"
+    },
+    {
+      "path": "frontend/interact/babel.config.js",
+      "original_blob_sha": "e9558405fdcc02f12d757acb308e02937a7444f1"
+    },
+    {
+      "path": "frontend/interact/jsconfig.json",
+      "original_blob_sha": "4aafc5f6ed86fe6dff8d4b6be59290cbdeb61656"
+    },
+    {
+      "path": "frontend/interact/package-lock.json",
+      "original_blob_sha": "fff09593185cbbce7f6195009797631d0983ae34"
+    },
+    {
+      "path": "frontend/interact/package.json",
+      "original_blob_sha": "fd07692e51593d3a08c55a33bfd8fe6822cd662e"
+    },
+    {
+      "path": "frontend/interact/public/demo-images/README.md",
+      "original_blob_sha": "1196e0693f5d1f08ef9ea121d8153dffe8a06a5b"
+    },
+    {
+      "path": "frontend/interact/public/favicon.ico",
+      "original_blob_sha": "df36fcfb72584e00488330b560ebcf34a41c64c2"
+    },
+    {
+      "path": "frontend/interact/public/index.html",
+      "original_blob_sha": "3e5a13962197105f2078d2a224cc57dfa09b4893"
+    },
+    {
+      "path": "frontend/interact/src/App.vue",
+      "original_blob_sha": "aa88c6a187ba4ab8f4878a7a89b81cede216107a"
+    },
+    {
+      "path": "frontend/interact/src/api/http.js",
+      "original_blob_sha": "5d407ae55f42f828d2f21b592c52e232ec50d7a3"
+    },
+    {
+      "path": "frontend/interact/src/api/story.js",
+      "original_blob_sha": "ee788c35605ae34c0ff56b2878947e257a6cd387"
+    },
+    {
+      "path": "frontend/interact/src/components/HelloWorld.vue",
+      "original_blob_sha": "879051a29739fdfb17ae82ed23b53fac251c2b7e"
+    },
+    {
+      "path": "frontend/interact/src/components/OC_helper.vue",
+      "original_blob_sha": "55628aa7493c7837d10b6ae50d3685a2400e4291"
+    },
+    {
+      "path": "frontend/interact/src/main.js",
+      "original_blob_sha": "5de723743445c609792d7e6c3dfb271fb46cd171"
+    },
+    {
+      "path": "frontend/interact/src/pages/CreateCharacter.vue",
+      "original_blob_sha": "425082f1210218bb4593074bff22b0737e48b5ea"
+    },
+    {
+      "path": "frontend/interact/src/pages/CreateStory.vue",
+      "original_blob_sha": "2990690a4e09fe9f63c202cb63d40d75e9fe17ee"
+    },
+    {
+      "path": "frontend/interact/src/pages/CreateWorld.vue",
+      "original_blob_sha": "a37a4708515fccb8b32d530e103d4c2989219820"
+    },
+    {
+      "path": "frontend/interact/src/pages/DirectorTest.vue",
+      "original_blob_sha": "d4b481f7926de01bbf7c4f38fa9a0b8a32ba5477"
+    },
+    {
+      "path": "frontend/interact/src/pages/EpisodeSetup.vue",
+      "original_blob_sha": "2281f0679e0d4fe9052324a90c1ca98146a86b2b"
+    },
+    {
+      "path": "frontend/interact/src/pages/ExploreOC.vue",
+      "original_blob_sha": "7d02f4a5ce3e5609275ceae180dae3e6486f018b"
+    },
+    {
+      "path": "frontend/interact/src/pages/OCDetail.vue",
+      "original_blob_sha": "49104fcacbb33b7b24ae356ddec55f24102ba90e"
+    },
+    {
+      "path": "frontend/interact/src/pages/PlayWithOCWorkspace.vue",
+      "original_blob_sha": "d88f662cc32676773961c38d480d56af229aca04"
+    },
+    {
+      "path": "frontend/interact/src/pages/SelectWorld.vue",
+      "original_blob_sha": "c0764d387686e411bb2e40d5e965a4a9f4de7e42"
+    },
+    {
+      "path": "frontend/interact/src/pages/SubepisodeFinal.vue",
+      "original_blob_sha": "41b84ee6a5d03a40642b495df6cdad68ab5c5b83"
+    },
+    {
+      "path": "frontend/interact/src/pages/SubepisodeInit.vue",
+      "original_blob_sha": "94eb19d4a4a08887be2ded3e7e2dbcad18eb8700"
+    },
+    {
+      "path": "frontend/interact/src/pages/SubepisodeTurns.vue",
+      "original_blob_sha": "d17ea8b97686a17b77425617a62415b1b4b574b3"
+    },
+    {
+      "path": "frontend/interact/src/pages/ViewMyOC.vue",
+      "original_blob_sha": "c29d461d661af6b8fe22a70ea4bf878ce6a51c5c"
+    },
+    {
+      "path": "frontend/interact/src/pages/ViewMyWorld.vue",
+      "original_blob_sha": "83da46215e848f368ee755bc981f446b4ce27aad"
+    },
+    {
+      "path": "frontend/interact/src/pages/WorldStories.vue",
+      "original_blob_sha": "98e0cdac7e118713fc15b38219ab91623e5ed605"
+    },
+    {
+      "path": "frontend/interact/src/router/index.js",
+      "original_blob_sha": "17bb865db8780af268640aec5079bd4fa58dc04e"
+    },
+    {
+      "path": "frontend/interact/vue.config.js",
+      "original_blob_sha": "83060e91d99651c3b34c5978a3127581bf90cf2d"
+    }
+  ]
+}

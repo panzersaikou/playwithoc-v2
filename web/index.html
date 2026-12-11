@@ -7,6 +7,11 @@
  <section class="intro"><div><div class="eyebrow">FROM DIALOGUE TO DEPENDENCY</div><h1>改一个事件，<span>看清它的回声。</span></h1><p>沿信息来源、关键事件引用和状态依赖，追踪真正需要改写的情节。</p></div><div class="actions"><button id="exportButton" class="quiet">导出故事 JSON</button><button id="branchButton" class="quiet">建立分支</button></div></section>
  <section class="toolbar"><label>实验案例<select id="scenarioSelect" aria-label="实验案例"></select></label><button id="loadScenario">载入案例</button><span class="divider"></span><label>工作区<select id="projectSelect" aria-label="工作区"></select></label><button id="openProject" class="quiet">打开</button><button id="newProject" class="quiet">新故事</button><button id="importButton" class="quiet">导入 JSON</button><input type="file" id="importFile" accept="application/json" hidden></section>
  <div id="notice" role="status" aria-live="polite">案例由人工编写，用于验证图算法。评分是可调的检查优先级，不是模型置信概率。</div>
+ <section id="legacyPanel" class="panel legacy-panel" hidden>
+  <div class="panel-heading"><div><h2>从原来的故事继续</h2><p class="hint">读取当前工作区的已接受正文；有 draft 而未 finalize 的 beat 读取 draft。未接受的修改候选不会导入。</p></div><button id="refreshLegacy" class="quiet">刷新故事列表</button></div>
+  <div class="actions"><label>已有故事<select id="legacyEpisode"></select></label><label>分支<select id="legacyBranch"></select></label><button id="loadLegacy">导入当前故事快照</button><button id="annotateButton" class="quiet">补建 / 校验语义图</button><button id="publishButton" class="primary">应用已保存修订到原故事</button></div>
+  <p id="legacyStatus" class="hint">先加载已有故事，再补建缺失的依赖图。应用前会检查原故事是否变化，并保存备份。</p>
+ </section>
  <section class="workspace-title"><h2 id="storyTitle">选择一个实验案例</h2><span id="versionLabel"></span></section>
  <div class="layout">
   <aside class="panel events-panel"><div class="panel-heading"><h2>事件时间线</h2><span id="eventCount" class="counter">0</span></div><div id="eventList" class="event-list"></div><div class="generate"><label for="generateInstruction">继续生成一个事件</label><textarea id="generateInstruction" rows="3" placeholder="例如：Mira 询问守卫，但仍不知道入口在哪里。"></textarea><button id="generateButton" class="primary">生成文本并建图</button><small>需要配置真实模型接口</small></div></aside>

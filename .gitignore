@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 __pycache__/
 *.py[cod]
@@ -8,3 +10,7 @@ data/
 node_modules/
 artifacts/
 .DS_Store
+backend_new/sagas/
+backend_new/static/oc_images/
+frontend/interact/dist/
+*.log

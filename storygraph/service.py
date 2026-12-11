@@ -107,6 +107,14 @@ class Service:
         return self.store.commit(pid,p["version"],updated,{"operation":"generate","event_id":eid,
                                   "text_verification":{"status":"model_checked", "model":self.model.model}})
 
+    def annotate(self, pid, data):
+        p = self.store.get(pid)
+        if p['version'] != data.get('version'):
+            raise ConflictError('Workspace changed')
+        updated = self.model.annotate(p['story'])
+        return self.store.commit(pid, p['version'], updated, {'operation': 'annotate_existing_story',
+                                 'text_verification': {'status': 'model_checked', 'model': self.model.model}})
+
     def create(self, title):
         s = base()
         s["title"] = title.strip() or "新故事"

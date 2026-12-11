@@ -28,6 +28,12 @@ The prototype does not yet search for a globally minimal repair or automatically
 
 ## Storage and API
 
+The inherited mode runs `storygraph.legacy_server`, which mounts the original Flask routes and the graph API on port 5001. The original Vue workspace opens `/graph/` with selected saga/episode/branch identifiers. `LegacyBridge` reads accepted final text (or draft when no final exists), carries OC/world snapshots, includes and locks branch ancestors, and records a source fingerprint. A pending candidate is never accepted narrative context. Existing prose annotation cannot change IDs, text or order.
+
+The inherited story generation prompt requests a graph contract in the same model response, using stable IDs; contracts stay attached to the exact text hash and are imported only when valid for that text. Missing/invalid contracts are marked pending. The original provider module is reused for DeepSeek/AIGC requests. The original Revise path is still the baseline; the separate graph edit path supplies the new propagation behavior.
+
+Applying graph revisions back to existing beats is explicit: reject stale sources, preserve a complete episode backup, update accepted text/contracts and graph-derived state, and restore the backup on ordinary exceptions. Requests in this Flask process share a lock. This is not a cross-process or power-failure-atomic filesystem transaction; do not run another backend writing the same source folder. New graph-only events and independent graph branches cannot overwrite a source branch. Generate new beats in the original workflow and import a fresh snapshot.
+
 SQLite stores complete story snapshots and plan payloads. Commits use BEGIN IMMEDIATE, expected version checks and a server-side plan hash. A plan can be committed only once, against its original project and revision. Restores create new revisions. Branching creates a separate project with a distinct branch ID.
 
 The local HTTP server binds to 127.0.0.1 only. A per-process token and Origin checks protect writes; no remote deployment or multi-user authentication is implemented. API routes are documented by the service methods and README workflow. Secrets are read from environment/.env only and never serialized to the browser.

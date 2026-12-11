@@ -1,0 +1,277 @@
+"""Read accepted v1 workspaces and apply reviewed graph revisions back to them."""
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import threading
+import uuid
+
+from .engine import digest, materialize
+from .fixtures import event
+from .model import ValidationError, require, validate_story
+from .store import ConflictError
+
+CONTRACT_FIELDS = ('requires', 'effects', 'references', 'important', 'importance_reason')
+WORKSPACE_LOCK = threading.RLock()
+
+
+def stable_id(prefix, name):
+    return prefix + hashlib.sha256(str(name).encode()).hexdigest()[:12]
+
+
+def text_hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def read_json(path, default):
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else deepcopy(default)
+
+
+def atomic_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + '.tmp-' + uuid.uuid4().hex)
+    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    os.replace(temp, path)
+
+
+def safe_episode(root, saga, episode):
+    require(all(isinstance(x, str) and x and x not in ('.', '..') and
+                '/' not in x and '\\' not in x for x in (saga, episode)), 'Invalid workspace identifiers')
+    path = (Path(root) / saga / 'episodes' / episode).resolve()
+    require(path.is_relative_to(Path(root).resolve()), 'Workspace escapes configured root')
+    require((path / 'init/director.json').is_file(), 'Existing episode was not found')
+    return path
+
+
+def _rows(episode):
+    rows = []
+    for folder in sorted((episode / 'subepisodes').glob('*')):
+        if not folder.is_dir():
+            continue
+        require(folder.resolve().is_relative_to(episode.resolve()), 'Linked beat escapes workspace')
+        meta = read_json(folder / 'init/director.json', {})
+        # Pending candidates and unfinalized turns are never accepted story text.
+        choices = [folder / 'final/story.txt', folder / 'draft/story.txt']
+        text = next((p.read_text(encoding='utf-8') for p in choices if p.is_file()), '')
+        if text or meta.get('status') == 'cancelled':
+            rows.append({'meta': meta, 'id': folder.name, 'text': text})
+    return sorted(rows, key=lambda r: (int(r['meta'].get('beat_index') or 0),
+                                      r['meta'].get('created_at', ''), r['id']))
+
+
+def _lineage(rows, branch, seen=None):
+    seen = set() if seen is None else set(seen)
+    require(branch not in seen, 'Cyclic branch ancestry')
+    seen.add(branch)
+    own = [r for r in rows if (r['meta'].get('branch_id') or 'main') == branch]
+    require(own, 'No story beats found for this branch')
+    if branch == 'main':
+        return own
+    first = own[0]['meta']
+    parent_id = first.get('branch_from') or first.get('parent_beat_id')
+    parent = next((r for r in rows if r['id'] == parent_id), None)
+    require(parent is not None, 'Branch ancestor is missing; refusing an incomplete history')
+    previous = _lineage(rows, parent['meta'].get('branch_id') or 'main', seen)
+    return previous[:next(i for i, r in enumerate(previous) if r['id'] == parent_id) + 1] + own
+
+
+def convert(episode_dir, branch_id='main'):
+    episode = Path(episode_dir).resolve()
+    setup = read_json(episode / 'init/director.json', {})
+    world = read_json(episode / 'init/world.json', {})
+    profiles = read_json(episode / 'init/ocs.json', [])
+    rows = _lineage(_rows(episode), branch_id)
+    profiles = profiles if isinstance(profiles, list) else []
+    names = sorted({n for r in rows for n in r['meta'].get('characters', [])} |
+                   {p['name'] for p in profiles if isinstance(p, dict) and p.get('name')})
+    by_name = {p['name']: p for p in profiles if isinstance(p, dict) and p.get('name')}
+    characters = [{'id': stable_id('c_', n), 'name': n, 'profile': by_name.get(n, {})} for n in names]
+    default_place = setup.get('chapter_place') or '地点未标注'
+    places = [default_place] + [p for p in world.get('locations', []) if isinstance(p, str) and p.strip()]
+    locations = {stable_id('l_', n): {'id': stable_id('l_', n), 'name': n} for n in places}
+    story = {'schema_version': 1, 'title': setup.get('episode_title') or episode.name,
+             'branch_id': branch_id, 'characters': characters, 'locations': [],
+             'initial_facts': [], 'events': [],
+             'context': {'world': world, 'episode': setup},
+             'provenance': {'source': 'playwithoc-demo', 'episode': episode.name,
+                            'source_branch': branch_id, 'annotation_status': 'pending'}}
+    pending = []
+    for order, r in enumerate(rows, 1):
+        meta, old_id, text = r['meta'], r['id'], r['text']
+        e = event(stable_id('e_', old_id), order, meta.get('title') or old_id,
+                  [stable_id('c_', n) for n in meta.get('characters', [])],
+                  stable_id('l_', default_place), text)
+        e['summary'] = meta.get('summary') or text[:180]
+        e['source_beat_id'] = old_id
+        e['locked'] = (meta.get('branch_id') or 'main') != branch_id
+        if meta.get('status') == 'cancelled':
+            e['status'] = 'cancelled'
+        contract = meta.get('graph_contract')
+        if isinstance(contract, dict) and meta.get('graph_text_hash') == text_hash(text):
+            for loc in contract.get('new_locations', []):
+                if isinstance(loc, dict) and loc.get('id') and loc.get('name'):
+                    locations[loc['id']] = loc
+            for field in CONTRACT_FIELDS:
+                if field in contract:
+                    e[field] = deepcopy(contract[field])
+            e['location_id'] = contract.get('location_id', e['location_id'])
+        else:
+            pending.append(e['id'])
+        story['events'].append(e)
+    story['locations'] = list(locations.values())
+    saved = read_json(episode / 'graph' / (stable_id('branch_', branch_id) + '.json'), {})
+    current_texts = {r['id']: text_hash(r['text']) for r in rows}
+    if saved.get('source_texts') and all(current_texts.get(k) == v for k, v in saved['source_texts'].items()):
+        story['initial_facts'] = saved.get('initial_facts', [])
+    story['provenance']['source_fingerprint'] = digest({'setup': setup, 'world': world,
+                                                      'profiles': profiles, 'rows': rows})
+    story['provenance']['pending_event_ids'] = pending
+    try:
+        story = validate_story(story)
+    except ValidationError:
+        # Malformed or now-inapplicable generated contracts must not block reading old prose.
+        for e in story['events']:
+            e.update(requires=[], effects=[], references=[], important=False, importance_reason='')
+            e['location_id'] = stable_id('l_', default_place)
+        story['locations'] = [{'id': stable_id('l_', default_place), 'name': default_place}]
+        story['initial_facts'] = []
+        story['provenance']['pending_event_ids'] = [e['id'] for e in story['events']]
+        story = validate_story(story)
+    state = materialize(story)
+    if not story['provenance']['pending_event_ids'] and all(state['events'][e['id']]['valid'] for e in story['events'] if e['status'] == 'active'):
+        story['provenance']['annotation_status'] = 'structured'
+    return story
+
+
+def generation_context(episode, previous_beats, lineage=None, root=None):
+    """Names and IDs shared by the old prose API and new graph contracts."""
+    names = [p['name'] for p in episode.get('ocs', []) if isinstance(p, dict) and p.get('name')]
+    place = episode.get('director', {}).get('chapter_place') or '地点未标注'
+    initial, accepted_state = [], []
+    d = episode.get('director', {})
+    if root and d.get('saga_id') and d.get('episode_id'):
+        branch = (lineage or {}).get('branch_id') or 'main'
+        saved = read_json(Path(root) / d['saga_id'] / 'episodes' / d['episode_id'] / 'graph' /
+                          (stable_id('branch_', branch) + '.json'), {})
+        texts = {b['subepisode_id']: text_hash(b.get('final_story') or b.get('draft_story') or '') for b in previous_beats}
+        if saved.get('source_texts') and all(texts.get(k) == v for k, v in saved['source_texts'].items()):
+            initial = saved.get('initial_facts', [])
+            accepted_state = saved.get('state', [])
+    return {'initial_facts': initial, 'accepted_graph_state': accepted_state,
+            'characters': [{'id': stable_id('c_', n), 'name': n} for n in names],
+            'default_location': {'id': stable_id('l_', place), 'name': place},
+            'previous_events': [{'id': stable_id('e_', b['subepisode_id']),
+                                 'story': b.get('final_story') or b.get('draft_story') or '',
+                                 'contract': b.get('graph_contract') or {}}
+                                for b in previous_beats if b.get('status') != 'cancelled']}
+
+
+class LegacyBridge:
+    def __init__(self, root, store):
+        self.root, self.store = Path(root).resolve(), store
+
+    def episodes(self):
+        result = []
+        for p in sorted(self.root.glob('*/episodes/*/init/director.json')):
+            ep = p.parent.parent
+            if not ep.resolve().is_relative_to(self.root):
+                continue
+            setup = read_json(p, {})
+            branches = sorted({r['meta'].get('branch_id') or 'main' for r in _rows(ep)})
+            result.append({'saga_id': ep.parent.parent.name, 'episode_id': ep.name,
+                           'title': setup.get('episode_title') or ep.name, 'branches': branches})
+        return result
+
+    def import_episode(self, saga_id, episode_id, branch_id='main'):
+        path = safe_episode(self.root, saga_id, episode_id)
+        story = convert(path, branch_id)
+        story['provenance']['saga_id'] = saga_id
+        return self.store.create(story)
+
+    def publish(self, pid, version):
+        with WORKSPACE_LOCK:
+            p = self.store.get(pid)
+            if p['version'] != version:
+                raise ConflictError('Graph version changed; refresh before applying')
+            story = p['story']
+            provenance = story.get('provenance', {})
+            require(provenance.get('source') == 'playwithoc-demo', 'This is not an imported story')
+            require(story['branch_id'] == provenance.get('source_branch'),
+                    'An independent graph branch cannot overwrite the original branch')
+            require(provenance.get('annotation_status') != 'pending', 'Build and check the semantic graph first')
+            state = materialize(story)
+            require(all(state['events'][e['id']]['valid'] for e in story['events'] if e['status'] == 'active'), 'Story has unsupported prerequisites')
+            episode = safe_episode(self.root, provenance['saga_id'], provenance['episode'])
+            current = convert(episode, provenance['source_branch'])
+            if current['provenance']['source_fingerprint'] != provenance['source_fingerprint']:
+                raise ConflictError('Original story changed; re-import before applying graph revisions')
+            originals = {e['id']: e for e in current['events']}
+            require(set(originals) == {e['id'] for e in story['events']},
+                    'Apply supports existing beats only; continue generating in the original workspace')
+            for e in story['events']:
+                require(e.get('source_beat_id') == originals[e['id']]['source_beat_id'], 'Source beat identity changed')
+                if originals[e['id']]['locked']:
+                    require(e['text'] == originals[e['id']]['text'] and e['status'] == originals[e['id']]['status'],
+                            'Cannot overwrite inherited branch ancestors')
+            backup = self.root / '.graph-backups' / uuid.uuid4().hex
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(episode, backup)
+            names = {c['id']: c['name'] for c in story['characters']}
+            def character_states(facts):
+                result = {}
+                for cid, name in names.items():
+                    values = {f['key']: f['value'] for f in facts if f['scope'] == cid}
+                    # Graph-backed knowledge replaces stale narrative summaries after a repair.
+                    result[name] = {'knowledge': json.dumps(values, ensure_ascii=False), 'graph_facts': values}
+                    result[name].update({k: v for k, v in values.items()
+                                         if k in ('goal', 'emotion', 'location', 'relationship', 'attitude', 'intent')})
+                return result
+            try:
+                for e in story['events']:
+                    if originals[e['id']]['locked']:
+                        continue
+                    folder = episode / 'subepisodes' / e['source_beat_id']
+                    meta = read_json(folder / 'init/director.json', {})
+                    meta.update(title=e['title'], summary=e['summary'],
+                                characters=[names[c] for c in e['participants']],
+                                status='cancelled' if e['status'] == 'cancelled' else 'accepted',
+                                graph_contract={**{k: deepcopy(e[k]) for k in CONTRACT_FIELDS},
+                                                'location_id': e['location_id'], 'new_locations': story['locations']},
+                                graph_text_hash=text_hash(e['text']), graph_revision={'project_id': pid, 'version': version})
+                    meta['character_state_snapshot'] = character_states(state['events'][e['id']]['after'])
+                    meta['character_state_delta'] = {}
+                    meta['graph_applied_turn_count'] = sum(p.is_dir() for p in (folder / 'turns').glob('*'))
+                    atomic_json(folder / 'init/director.json', meta)
+                    (folder / 'final').mkdir(exist_ok=True)
+                    (folder / 'final/story.txt').write_text(e['text'], encoding='utf-8')
+                    if (folder / 'candidate/revision.json').is_file():
+                        atomic_json(folder / 'candidate/rejected.json', {'rejected': True, 'reason': 'superseded_by_graph'})
+                atomic_json(episode / 'graph' / (stable_id('branch_', story['branch_id']) + '.json'),
+                            {'initial_facts': story['initial_facts'],
+                             'state': state['state'],
+                             'source_texts': {e['source_beat_id']: text_hash(e['text']) for e in story['events']}})
+                if story['branch_id'] == 'main':
+                    memory = read_json(episode / 'memory/global.json', {})
+                    memory['workspace_version'] = int(memory.get('workspace_version') or 0) + 1
+                    memory['graph_state'] = state['state']
+                    memory['story_summary'] = '\n'.join(e['summary'] for e in story['events'] if e['status'] == 'active')
+                    atomic_json(episode / 'memory/global.json', memory)
+                    for name, value in character_states(state['state']).items():
+                        # Only update already-existing agent memory files within this episode.
+                        path = (episode / 'memory/agents' / (name + '.memory.json')).resolve()
+                        if path.is_relative_to(episode.resolve()) and path.is_file():
+                            memory = read_json(path, {})
+                            memory.setdefault('last_state', {}).update(value)
+                            atomic_json(path, memory)
+                refreshed = convert(episode, story['branch_id'])
+                updated = deepcopy(story)
+                updated['provenance']['source_fingerprint'] = refreshed['provenance']['source_fingerprint']
+                result = self.store.commit(pid, version, updated, {'operation': 'apply_to_original', 'backup': str(backup)})
+            except Exception:
+                # Restore the complete pre-write episode on ordinary failures. Backup survives crashes too.
+                shutil.rmtree(episode)
+                shutil.copytree(backup, episode)
+                raise
+            return {**result, 'backup': str(backup), 'applied': True}

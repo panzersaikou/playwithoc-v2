@@ -2,7 +2,9 @@
 
 以**事件**为修订单元的故事实验原型。在生成正文时同时生成角色、地点、状态前提、状态变化和关键事件引用；编辑后沿依赖分析影响范围，再生成和校验重写候选。
 
-这是一个独立重构的研究原型。原版 `panzersaikou/playwithoc-demo` 保持不变。当前默认比较的是原版的**共同人物候选门槛**，不是完整 v1 LLM 的最终输出。
+这是在原 PlayWithOC 工作流上加入事件图的研究原型。原版 `panzersaikou/playwithoc-demo` 仓库保持不变；v2 已恢复 `backend_new/` 和 `frontend/interact/`，保留 OC、世界观、Episode/Beat、生成、Finalize、Director 和分支 API，并新增图修订入口。当前算法对照比较的是原版的**共同人物候选门槛**，不是完整 v1 LLM 的最终输出。
+
+**从已有故事继续，请先看 [完整继承版使用说明](docs/USAGE.md)。** 启动 `python -m storygraph.legacy_server` 后，5001 端口同时提供原 API 和 `/graph/` 图页面；原前端的 `/playwithoc-live` 页面增加了 Event Graph 按钮。下方 8020 命令仍是无需额外依赖的独立图实验室。
 
 项目仓库：https://github.com/panzersaikou/playwithoc-v2 。首次使用建议阅读 [5 分钟图测试](docs/quickstart.md)；阶段进展与待验证项见 [进展记录](docs/progress.md)。
 
@@ -110,7 +112,7 @@ python3 scripts/import_v1.py /path/to/playwithoc-demo/backend_new/sagas/SAGA/epi
   --branch main --output data/imported_story.json
 ```
 
-在网页点击“导入 JSON”。导入器保留已接受正文（无 final 时使用 draft）及人物，不读取未接受的候选；它不伪造旧项目不存在的语义依赖。导入后必须补充前提、效果和引用。分支继承的祖先上下文也需要显式补充。
+在网页点击“导入 JSON”。导入器保留已接受正文（无 final 时使用 draft）、人物资料和世界快照，不读取未接受的候选；它不伪造旧项目不存在的语义依赖。缺少契约时需补图。分支祖先自动纳入并锁定。完整继承版可以直接在网页选择已有故事并补图、修订、应用回原工作区，无需手工导入 JSON。
 
 ## 项目结构
 
@@ -129,7 +131,7 @@ scripts/                 评估、旧数据导入、校验、可选 UI 检查
 docs/                    设计限制与实际验证记录
 ```
 
-运行数据在 `data/`，不进入 Git。当前实现按时间重算状态，并用固定点检查引用失效；它还不是性能优化后的增量数据库算法。图的弱关联建立是二次复杂度，原型限制每个故事 400 个事件。未实现训练权重、自动最小修复求解器、实体别名消歧、多人实时编辑和 Neo4j 存储。
+图版本数据在 `data/`，原故事数据在配置的 `sagas/`，均不进入 Git。当前实现按时间重算状态，并用固定点检查引用失效；它还不是性能优化后的增量数据库算法。图的弱关联建立是二次复杂度，原型限制每个故事 400 个事件。未实现训练权重、自动最小修复求解器、实体别名消歧、多人实时编辑和叙事图 Neo4j 存储；原 OC/世界观仍使用 Neo4j。
 
 ## 获取代码
 
