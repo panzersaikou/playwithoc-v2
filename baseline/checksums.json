@@ -1,0 +1,32 @@
+[
+  {
+    "path": "backend_new/story_client/demo_workspace_service.py",
+    "blob_sha": "9fb73828d2a26a598bd4fee283643b8be9782219",
+    "size_bytes": 81529
+  },
+  {
+    "path": "backend_new/gpt_client/llm_client.py",
+    "blob_sha": "5a89aa84be8069298e4e2117d1b85606c8825a24",
+    "size_bytes": 17066
+  },
+  {
+    "path": "backend_new/requirements.txt",
+    "blob_sha": "f026bec556875cf0f745af3a03f85983bd36f211",
+    "size_bytes": 103
+  },
+  {
+    "path": "backend_new/tests/test_demo_workspace_service.py",
+    "blob_sha": "85e5d1eb6f5fc1948569eb6ee10da41c2ece97a6",
+    "size_bytes": 21730
+  },
+  {
+    "path": "README.md",
+    "blob_sha": "f9e901b7a5fe1a2f974355ae8d06fdb31b220a09",
+    "size_bytes": 3857
+  },
+  {
+    "path": "backend_new/DEMO_BACKEND.md",
+    "blob_sha": "469ecf81ad96b50a400d75a8da108c5cc7926aa8",
+    "size_bytes": 5108
+  }
+]

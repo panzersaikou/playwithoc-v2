@@ -1,0 +1,13 @@
+{
+  "repository": "panzersaikou/playwithoc-demo",
+  "commit": "52c0cd14a286e89b44a4a6673fbf5421794c2130",
+  "snapshot": "Selected original engine, client, tests and documentation; unmodified UTF-8 contents",
+  "files": [
+    "backend_new/story_client/demo_workspace_service.py",
+    "backend_new/gpt_client/llm_client.py",
+    "backend_new/requirements.txt",
+    "backend_new/tests/test_demo_workspace_service.py",
+    "README.md",
+    "backend_new/DEMO_BACKEND.md"
+  ]
+}

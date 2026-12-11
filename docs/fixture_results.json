@@ -1,0 +1,258 @@
+{
+  "scope": "Six hand-authored structured fixtures, not a natural-language benchmark.",
+  "baseline": "Pinned v1 character-overlap candidate gate; v1 LLM classification NOT executed.",
+  "v2": "Structured contracts with heuristic review weights; no live model calls.",
+  "limitations": [
+    "Fixtures were authored with the engine task in mind; not held-out evidence.",
+    "Mandatory repair and review candidates are distinct outputs.",
+    "No claim about extraction accuracy, prose quality or publication readiness."
+  ],
+  "cases": [
+    {
+      "case": "cross_character",
+      "expected_rewrite": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_candidates": [
+        "e2",
+        "e5"
+      ],
+      "v2_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v2_review_and_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_vs_required": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "v2_review_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "conflicts": [],
+      "exact_required_match": true
+    },
+    {
+      "case": "alternative_source",
+      "expected_rewrite": [
+        "e2"
+      ],
+      "v1_gate_candidates": [
+        "e2",
+        "e5"
+      ],
+      "v2_mandatory": [
+        "e2"
+      ],
+      "v2_review_and_mandatory": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "v1_gate_vs_required": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "v2_review_vs_required": {
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.3333333333333333,
+        "recall": 1.0
+      },
+      "conflicts": [],
+      "exact_required_match": true
+    },
+    {
+      "case": "event_references",
+      "expected_rewrite": [
+        "e0",
+        "e4"
+      ],
+      "v1_gate_candidates": [],
+      "v2_mandatory": [
+        "e0",
+        "e4"
+      ],
+      "v2_review_and_mandatory": [
+        "e0",
+        "e4"
+      ],
+      "v1_gate_vs_required": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0.0
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "v2_review_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "conflicts": [],
+      "exact_required_match": true
+    },
+    {
+      "case": "wording_only",
+      "expected_rewrite": [],
+      "v1_gate_candidates": [
+        "e2",
+        "e5"
+      ],
+      "v2_mandatory": [],
+      "v2_review_and_mandatory": [],
+      "v1_gate_vs_required": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "v2_review_vs_required": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "conflicts": [],
+      "exact_required_match": true
+    },
+    {
+      "case": "future_evidence",
+      "expected_rewrite": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_candidates": [
+        "e2",
+        "e5"
+      ],
+      "v2_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v2_review_and_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_vs_required": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "v2_review_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "conflicts": [],
+      "exact_required_match": true
+    },
+    {
+      "case": "locked_outcome",
+      "expected_rewrite": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_candidates": [
+        "e2",
+        "e5"
+      ],
+      "v2_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v2_review_and_mandatory": [
+        "e2",
+        "e4"
+      ],
+      "v1_gate_vs_required": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "v2_mandatory_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "v2_review_vs_required": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "conflicts": [
+        {
+          "event_id": "e4",
+          "reason": "locked"
+        }
+      ],
+      "exact_required_match": true
+    }
+  ],
+  "exact_matches": 6,
+  "case_count": 6
+}

@@ -1,0 +1,41 @@
+# Implementation boundaries
+
+This is an executable research prototype, not a claim of novelty or semantic correctness.
+
+## Data and provenance
+
+Events are processing units. Character/location nodes have stable IDs. Important events remain the same event objects and receive a separate index. References attach a source event ID, relation kind, field mask and required flag to a consuming event. This separates repeated mentions of one event from two similar events.
+
+Fact slots use (perspective, key); scalar values include strings and booleans. Truth and character beliefs are separate. Effects use sequential assignment semantics. Equal-valued assignments retain independent supports; a later different value supersedes earlier assignments. On revision, the chronological replay restores any earlier source still valid after the change. This is a chosen deterministic semantics, not a full theory of belief revision.
+
+## Impact algorithm
+
+1. Validate and copy the current snapshot. Apply an author patch to one unlocked event.
+2. Diff event fields. Replay before/after state in chronological order, retaining source IDs and missing AND/OR requirements.
+3. Mark formerly valid active events whose necessary support is missing. Block their effects.
+4. Follow required event references only when the referenced fields changed. Block unresolved consumers' effects. Repeat to a fixed point.
+5. Retain both old and new graph edges. Propagate maximum-product heuristic priority through eligible typed edges; weak shared-entity edges never cause mandatory repair.
+6. Report mandatory repairs, review candidates, remaining independent sources, backward support queries, locks and forward-only conflicts.
+7. Author or LLM repairs selected events; verify contracts and independently check LLM-produced text. Save a new revision atomically only if valid and based on the current head.
+
+State support is evaluated before each event. Future sources cannot support earlier actions. Backward traversal is an editor query, not reverse causality. Reverse dependency traversal yields review candidates, not invented premises. Required references can trigger earlier revisions in bidirectional mode. Same-branch snapshots are isolated in separate projects; there is no cross-branch memory merge.
+
+## Rewriting
+
+The model produces an event contract together with text. Rewriting is a separate candidate stage, and model checks are heuristic. Missing API configuration produces an explicit error; fixture prose is never presented as live generated output. Manual repairs are marked author-supplied and structurally validated only. A model failure leaves the accepted revision unchanged.
+
+The prototype does not yet search for a globally minimal repair or automatically insert an earlier evidence event. For locked outcomes, it reports missing prerequisites and possible existing sources. An author can repair earlier unlocked events in bidirectional mode, then commit only if all remaining constraints hold.
+
+## Storage and API
+
+SQLite stores complete story snapshots and plan payloads. Commits use BEGIN IMMEDIATE, expected version checks and a server-side plan hash. A plan can be committed only once, against its original project and revision. Restores create new revisions. Branching creates a separate project with a distinct branch ID.
+
+The local HTTP server binds to 127.0.0.1 only. A per-process token and Origin checks protect writes; no remote deployment or multi-user authentication is implemented. API routes are documented by the service methods and README workflow. Secrets are read from environment/.env only and never serialized to the browser.
+
+## Evaluation separation
+
+The original engine is pinned. The automatic baseline comparison is only its participant-overlap candidate gate, validated against the extracted original functions with a controlled no-model response. It is NOT a complete original-vs-v2 LLM evaluation.
+
+Six manually authored examples exercise cross-character effects, alternative supports, event identity/field references, wording-only changes, future evidence, and locked outcomes. Expected mandatory sets are independent fixture labels. Soft review candidate metrics are reported separately because reviewing a still-supported event is not equivalent to forcing a rewrite.
+
+Next empirical step: human-annotate held-out event graphs and edits, evaluate scope first with these graphs and then with model-generated graphs, and run the same generator/model under matched conditions. Measure missed repairs, unnecessary rewrites, unsupported character knowledge, text/graph agreement and author preference. Do not infer natural-language gains from the fixture results.
