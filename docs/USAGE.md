@@ -1,6 +1,6 @@
 # PlayWithOC v2：从原来的故事继续
 
-本版保留原来的 Vue 工作区、Flask 故事 API、OC/世界观管理和故事文件结构，在旁边加入事件图修订。此前交付的 8020 页面只是独立图实验室；完整继承版使用 5001 后端和 8080 前端。
+本版保留原来的 Vue 工作区、Flask 故事 API、OC/世界观管理和故事文件结构，在旁边加入事件图修订。此前交付的 8020 页面只是独立图实验室；完整继承版可在 5001 同时提供故事页面、原 API 和图工作区；开发模式也支持 8080 前端。
 
 ## 现在有哪些功能
 
@@ -51,30 +51,41 @@ python scripts/copy_v1_workspace.py /你的原项目/playwithoc-demo/backend_new
 
 头像需要继续指向原 `STATIC_ASSET_ROOT`，或者复制原 `backend_new/static/oc_images` 到新项目相同位置。OC 和世界观仍使用你原来的 Neo4j 数据库。仅导入已有 episode 快照和测试图，无需连接 Neo4j。
 
-原模型配置和新通用配置同时存在时：图模块优先使用完整的 `LLM_API_KEY` + `LLM_MODEL`；否则复用 DeepSeek/AIGC。想让故事与图使用同一个原模型，就不要额外填写那两项通用配置。
+原故事与图模块都遵循 `LLM_PROVIDER`：`aigc` 使用学校配置，`deepseek` 使用 DeepSeek 配置，`compatible` / `openai` 使用 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`。显式选择原服务时，旧的通用配置不会抢占图模块。完整后端优先读取 `backend_new/.env`，再补读根目录 `.env`；终端已导出的环境变量优先。
+
+推荐运行本地向导（支持从旧 `.env` 导入 API 配置）：
+
+```bash
+python scripts/configure_api.py
+```
+
+密钥在你本机输入，不显示在终端，保存到被 git 忽略的 `backend_new/.env`。填写你原来实际可用的模型名称。向导发送两个简短请求，分别检查原故事与图接口，不发送已有故事。检查已保存的配置可用 `python scripts/configure_api.py --check`；保存但暂不请求模型可加 `--skip-check`。配置变更后重启服务。
 
 ## 3. 启动完整工作流
 
-终端 A，在仓库根目录：
+首次安装完整故事页面（需要 Node.js/npm），在仓库根目录运行：
+
+```bash
+cd frontend/interact
+npm ci
+npm run build
+cd ../..
+```
+
+然后启动同一个后端：
 
 ```bash
 source .venv/bin/activate
 python -m storygraph.legacy_server
 ```
 
-这会在 `http://127.0.0.1:5001` 同时启动原故事 API 和图扩展。**不要用 `python backend_new/app.py` 代替这条命令**，直接启动原 app 不会挂载图扩展。
+打开 http://127.0.0.1:5001/ ：首页显示模型配置、前端安装和故事数量。点击“进入故事工作区”进入 `/playwithoc-live`，或者“打开事件图”进入 `/graph/`。根地址和 favicon 不再返回 404。首页的“配置已读取”不等于模型请求已成功，真实连通性由配置向导检查。
 
-终端 B：
+**不要用 `python backend_new/app.py` 代替这条命令**，直接启动原 app 不会挂载图扩展。`/playwithoc` 仍是原演示模式，实际写故事用 `/playwithoc-live`。
 
-```bash
-cd frontend/interact
-npm ci
-npm run serve -- --host 127.0.0.1 --port 8080
-```
+修改前端代码的开发者仍可另开终端运行 `cd frontend/interact`、`npm run serve -- --host 127.0.0.1 --port 8080`，访问 http://127.0.0.1:8080/playwithoc-live 。正常本地测试构建一次后只需运行 5001 后端。
 
-打开 http://127.0.0.1:8080/playwithoc-live ，这是实际故事工作区。`/playwithoc` 是原演示模式，不要用其中的演示对白判断真实模型效果。
-
-如果暂时只想测试已有故事的图，可以跳过前端安装，直接打开 http://127.0.0.1:5001/graph/ 。
+如果暂时只测试已有故事的图，可跳过前端构建，直接打开 http://127.0.0.1:5001/graph/ 。生成、补图、重写仍需真实 API。
 
 ## 4. 从“现在这篇故事”开始
 

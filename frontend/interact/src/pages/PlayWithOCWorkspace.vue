@@ -814,6 +814,7 @@
 </template>
 
 <script>
+import { baseURL } from "../api/http";
 import {
   queryOCs,
   queryWorlds,
@@ -1635,7 +1636,7 @@ export default {
     openEventGraph() {
       const params = new URLSearchParams({ saga_id: this.sagaId, episode_id: this.selectedEpisodeId,
         branch_id: this.activeBranchId || 'main' });
-      window.open(`${process.env.VUE_APP_API_BASE_URL || 'http://127.0.0.1:5001'}/graph/?${params}`, '_blank', 'noopener');
+      window.open(`${baseURL}/graph/?${params}`, '_blank', 'noopener');
     },
     beatLabelFor(beatId) {
       const beat = this.beatNodes.find((item) => item.beat_id === beatId || item.subepisode_id === beatId || item.ref?.subepisode_id === beatId);
@@ -2209,7 +2210,7 @@ export default {
       if (!path) return "";
       if (/^https?:\/\//.test(path) || path.startsWith("/demo-images/")) return path;
       const clean = String(path).replace(/^\/+/, "");
-      const base = process.env.VUE_APP_API_BASE_URL || "http://127.0.0.1:5001";
+      const base = baseURL;
       return `${base}/assets/${clean}`;
     },
     applyCharacterState(stateByName = {}, collectedByName = {}, sourceLabel = "Episode memory updated") {

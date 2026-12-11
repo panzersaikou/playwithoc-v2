@@ -1,4 +1,4 @@
-const baseURL = process.env.VUE_APP_API_BASE_URL || "http://127.0.0.1:5001";
+export const baseURL = process.env.VUE_APP_API_BASE_URL || (process.env.NODE_ENV === "production" ? window.location.origin : "http://127.0.0.1:5001");
 
 function buildUrl(path, params) {
   const url = new URL(path, baseURL);

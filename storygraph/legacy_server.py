@@ -15,6 +15,7 @@ from .service import Service
 from .store import Store, ConflictError
 
 ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / 'frontend/interact/dist'
 
 
 def mount_graph(app, service, bridge):
@@ -50,6 +51,49 @@ def mount_graph(app, service, bridge):
             return jsonify(error=str(exc)), 400
         except ModelUnavailable as exc:
             return jsonify(error=str(exc)), 503
+
+    @app.get('/')
+    def home():
+        return send_from_directory(ROOT / 'web', 'home.html')
+
+    @app.get('/favicon.ico')
+    def favicon():
+        return send_from_directory(ROOT / 'frontend/interact/public', 'favicon.ico')
+
+    @app.get('/api/setup/status')
+    def setup_status():
+        from gpt_client.llm_client import describe_llm_config
+        c = describe_llm_config()
+        provider = c['provider']
+        if provider == 'aigc':
+            model, configured = c['aigc_model'], c['has_aigc_api_key'] or c['has_deepseek_api_key']
+        elif provider == 'deepseek':
+            model, configured = c['deepseek_model'], c['has_deepseek_api_key']
+        else:
+            model, configured = c['llm_model'], c['has_llm_api_key'] and bool(c['llm_model'])
+        return jsonify(story={'provider': provider, 'model': model, 'configured': configured},
+                       graph=service.model.status(), frontend_ready=(FRONTEND / 'index.html').is_file(),
+                       episode_count=len(bridge.episodes()), connection_tested=False)
+
+    def story_frontend(**_kwargs):
+        if not (FRONTEND / 'index.html').is_file():
+            return send_from_directory(ROOT / 'web', 'home.html'), 503
+        return send_from_directory(FRONTEND, 'index.html')
+
+    # Explicit page routes keep unknown API and asset paths as real 404s.
+    pages = ('/playwithoc-live', '/playwithoc', '/create', '/view', '/explore',
+             '/create-world', '/view-world', '/select-world', '/create-story',
+             '/episode', '/subepisode', '/turns', '/final', '/director-test',
+             '/view/<oc_id>', '/world/<world_name>/stories')
+    for i, page in enumerate(pages):
+        app.add_url_rule(page, f'story_frontend_{i}', story_frontend, methods=['GET'])
+
+    def frontend_asset(folder, filename):
+        return send_from_directory(FRONTEND / folder, filename)
+
+    for folder in ('js', 'css', 'img', 'fonts', 'demo-images'):
+        app.add_url_rule('/' + folder + '/<path:filename>', 'frontend_' + folder,
+                        lambda filename, folder=folder: frontend_asset(folder, filename), methods=['GET'])
 
     @app.get('/graph/')
     def graph_workspace():
@@ -124,8 +168,8 @@ def mount_graph(app, service, bridge):
 
 def create_app():
     from dotenv import load_dotenv
-    load_dotenv(ROOT / '.env')
     load_dotenv(ROOT / 'backend_new/.env')
+    load_dotenv(ROOT / '.env')
     sys.path.insert(0, str(ROOT / 'backend_new'))
     spec = importlib.util.spec_from_file_location('playwithoc_inherited_app', ROOT / 'backend_new/app.py')
     legacy = importlib.util.module_from_spec(spec)
@@ -139,6 +183,7 @@ def main():
     p.add_argument('--port', type=int, default=5001)
     args = p.parse_args()
     app = create_app()
+    print(f'Story workspace: http://127.0.0.1:{args.port}/')
     print(f'Graph workspace: http://127.0.0.1:{args.port}/graph/')
     app.run(host='127.0.0.1', port=args.port, debug=False, threaded=True)
 

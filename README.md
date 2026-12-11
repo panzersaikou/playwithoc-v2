@@ -4,13 +4,17 @@
 
 这是在原 PlayWithOC 工作流上加入事件图的研究原型。原版 `panzersaikou/playwithoc-demo` 仓库保持不变；v2 已恢复 `backend_new/` 和 `frontend/interact/`，保留 OC、世界观、Episode/Beat、生成、Finalize、Director 和分支 API，并新增图修订入口。当前算法对照比较的是原版的**共同人物候选门槛**，不是完整 v1 LLM 的最终输出。
 
-**从已有故事继续，请先看 [完整继承版使用说明](docs/USAGE.md)。** 启动 `python -m storygraph.legacy_server` 后，5001 端口同时提供原 API 和 `/graph/` 图页面；原前端的 `/playwithoc-live` 页面增加了 Event Graph 按钮。下方 8020 命令仍是无需额外依赖的独立图实验室。
+**从已有故事继续，请先看 [完整继承版使用说明](docs/USAGE.md)。** 启动 `python -m storygraph.legacy_server` 后，5001 端口提供首页、原 API 和 `/graph/` 图页面，构建前端后也直接提供完整故事工作区；原前端的 `/playwithoc-live` 页面增加了 Event Graph 按钮。下方 8020 命令仍是无需额外依赖的独立图实验室。
 
 项目仓库：https://github.com/panzersaikou/playwithoc-v2 。首次使用建议阅读 [5 分钟图测试](docs/quickstart.md)；阶段进展与待验证项见 [进展记录](docs/progress.md)。
 
-## 立即运行
+## 连接真实故事 API
 
-需要 Python **3.11+**。核心程序、网页服务和测试使用标准库，无需 pip、npm、Neo4j 或 API key。
+在已安装 Python 依赖的环境中运行 `python scripts/configure_api.py`，在本机复用旧配置或输入实际 key，向导会检查原故事和图接口。完整安装步骤见 [USAGE.md](docs/USAGE.md)。
+
+## 独立图案例
+
+需要 Python **3.11+**。独立图算法案例和 8020 服务使用标准库，无需 pip、npm、Neo4j 或 API key。完整故事工作流及集成测试需要安装 `backend_new/requirements.txt`。
 
 ```bash
 cd playwithoc-v2

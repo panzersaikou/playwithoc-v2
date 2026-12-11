@@ -52,7 +52,7 @@ python3 scripts/verify_baseline.py
 python3 scripts/evaluate.py
 ```
 
-当前预期：27 项测试通过，6 个 baseline 文件校验通过，6 个案例的必改集合与标签一致。案例是手工构造的回归检查，不是论文 benchmark。
+完整依赖安装后可运行全部图及集成测试；6 个 baseline 文件校验通过，6 个案例的必改集合与标签一致。案例是手工构造的回归检查，不是论文 benchmark。
 
 ## 5. 真实生成与重写
 

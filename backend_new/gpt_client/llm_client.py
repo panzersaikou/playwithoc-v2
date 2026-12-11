@@ -50,12 +50,14 @@ def get_client():
     except ImportError as exc:
         raise RuntimeError("openai package is required when LLM_PROVIDER is not aigc.") from exc
 
-    api_key = os.getenv("DEEPSEEK_API_KEY")
+    compatible = _provider() in {"openai", "compatible"}
+    key_name = "LLM_API_KEY" if compatible else "DEEPSEEK_API_KEY"
+    api_key = os.getenv(key_name)
     if not api_key:
-        raise RuntimeError("DEEPSEEK_API_KEY is not configured.")
+        raise RuntimeError(f"{key_name} is not configured.")
     return OpenAI(
         api_key=api_key,
-        base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+        base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1") if compatible else os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
     )
 
 
@@ -89,7 +91,19 @@ def _normalize_deepseek_model(model: str) -> str:
 
 
 def _provider() -> str:
-    return os.getenv("LLM_PROVIDER", DEFAULT_PROVIDER).lower()
+    provider = os.getenv("LLM_PROVIDER", DEFAULT_PROVIDER).strip().lower()
+    if provider not in {"deepseek", "aigc", "openai", "compatible"}:
+        raise RuntimeError("LLM_PROVIDER must be deepseek, aigc, openai or compatible.")
+    return provider
+
+
+def _sdk_model() -> str:
+    if _provider() in {"openai", "compatible"}:
+        model = os.getenv("LLM_MODEL", "").strip()
+        if not model:
+            raise RuntimeError("LLM_MODEL is not configured.")
+        return model
+    return _normalize_deepseek_model(os.getenv("DEEPSEEK_MODEL", DEFAULT_MODEL))
 
 
 def describe_llm_config() -> dict:
@@ -112,6 +126,9 @@ def describe_llm_config() -> dict:
         "retry_delay": DEFAULT_RETRY_DELAY,
         "has_aigc_api_key": _has_real_key("AIGC_API_KEY"),
         "has_deepseek_api_key": _has_real_key("DEEPSEEK_API_KEY"),
+        "has_llm_api_key": _has_real_key("LLM_API_KEY"),
+        "llm_model": os.getenv("LLM_MODEL", ""),
+        "llm_base_url": os.getenv("LLM_BASE_URL", "https://api.openai.com/v1"),
     }
 
 
@@ -282,7 +299,7 @@ def call_single_text(system_prompt: str, user_prompt: str, max_tokens: int = 800
         return _deepseek_message_with_retries(messages, max_tokens)
 
     response = get_client().chat.completions.create(
-        model=DEFAULT_MODEL,
+        model=_sdk_model(),
         messages=messages,
         max_tokens=max_tokens,
         temperature=DEFAULT_TEMPERATURE,
@@ -329,7 +346,7 @@ def _repair_json_with_model(content: str, max_tokens: int) -> dict:
         repaired = _aigc_message_with_retries(repair_messages, repair_tokens, temperature=0.0)
     else:
         response = get_client().chat.completions.create(
-            model=DEFAULT_MODEL,
+            model=_sdk_model(),
             messages=repair_messages,
             response_format={'type': 'json_object'},
             max_tokens=repair_tokens,
@@ -408,7 +425,7 @@ def call_single_json(
                 ) from plain_mode_error
 
     response = get_client().chat.completions.create(
-        model=DEFAULT_MODEL,
+        model=_sdk_model(),
         messages=messages,
         response_format={'type': 'json_object'},
         max_tokens=max_tokens,
@@ -438,7 +455,7 @@ def init_multi_round(system_prompt: str, first_user_prompt: str) -> tuple[str, l
         return reply, messages
 
     response = get_client().chat.completions.create(
-        model=DEFAULT_MODEL,
+        model=_sdk_model(),
         messages=messages,
         temperature=DEFAULT_TEMPERATURE,
         timeout=DEFAULT_TIMEOUT
@@ -464,7 +481,7 @@ def continue_multi_round(messages: list[dict], user_prompt: str) -> tuple[str, l
         return reply, messages
 
     response = get_client().chat.completions.create(
-        model=DEFAULT_MODEL,
+        model=_sdk_model(),
         messages=messages,
         temperature=DEFAULT_TEMPERATURE,
         timeout=DEFAULT_TIMEOUT

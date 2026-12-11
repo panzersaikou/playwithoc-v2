@@ -41,8 +41,9 @@ class Model:
         self.model = os.getenv("LLM_MODEL", "")
         self.timeout = float(os.getenv("LLM_TIMEOUT", "90"))
         self.legacy_client = None
-        if not (self.key and self.model) and (os.getenv('LLM_PROVIDER') in ('deepseek', 'aigc') or
-                                              os.getenv('DEEPSEEK_API_KEY') or os.getenv('AIGC_API_KEY')):
+        provider = os.getenv('LLM_PROVIDER', '').strip().lower()
+        if provider in ('deepseek', 'aigc') or (not provider and not (self.key and self.model) and
+                                              (os.getenv('DEEPSEEK_API_KEY') or os.getenv('AIGC_API_KEY'))):
             path = Path(__file__).resolve().parents[1] / 'backend_new/gpt_client/llm_client.py'
             spec = importlib.util.spec_from_file_location('playwithoc_inherited_llm', path)
             self.legacy_client = importlib.util.module_from_spec(spec)
@@ -54,7 +55,7 @@ class Model:
 
     @property
     def configured(self):
-        return bool(self.key and self.key != 'replace_me' and self.model)
+        return bool(self.key.strip() and self.key.strip() != 'replace_me' and self.model.strip())
 
     def status(self):
         return {"configured":self.configured,"model":self.model or None,

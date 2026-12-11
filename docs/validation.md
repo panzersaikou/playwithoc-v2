@@ -1,11 +1,15 @@
-# Validation record — 2026-12-11
+# Validation record — 2026-12-12
+
+The local setup update adds a real API configuration/check command and serves the built original Vue workspace from the same Flask port. All 47 v2 checks passed (the 42 below plus 5 provider/setup/routing checks); the inherited 8 story and 5 API checks also passed again. New checks cover explicit provider selection, compatible-provider text/JSON/conversation calls, preserving existing story/database settings during API import, keeping keys out of output, both connection-check requests with controlled HTTP responses, homepage/favicon, missing-build handling, static asset traversal rejection, and unknown API 404s.
+
+The updated Vue build passed with the same host-only network-interface shim described below. Flask HTTP requests returned 200 for `/`, `/favicon.ico`, `/playwithoc-live`, `/graph/`, `/api/setup/status` and every JS/CSS file referenced by the actual built index. This is routing/build verification, not browser interaction or live model verification. No user's real API credentials were available here; the local `scripts/configure_api.py` command performs the actual checks on their machine.
 
 The inherited application and graph bridge were validated on 2026-12-11. This update restores the original frontend/backend and adds current-story import, graph annotation, provider reuse, and reviewed write-back with backups.
 
 Completed:
 
 - All 6 baseline source snapshots match the Git blob checksums from commit `52c0cd14a286e89b44a4a6673fbf5421794c2130`.
-- 42 Python unittest checks passed: the original 27 graph/workflow tests plus 15 integration tests covering accepted-text import, profiles/world retention, branch ancestry, immutable prose annotation, cross-character propagation, stale-source rejection, rollback/backups, cancelled events, inherited provider delegation, inherited generation/finalization graph contracts, no fabricated fallback, path validation, and the real Flask route adapter with controlled model responses.
+- The original 42 Python unittest checks remain passing: 27 graph/workflow tests plus 15 integration tests covering accepted-text import, profiles/world retention, branch ancestry, immutable prose annotation, cross-character propagation, stale-source rejection, rollback/backups, cancelled events, inherited provider delegation, inherited generation/finalization graph contracts, no fabricated fallback, path validation, and the real Flask route adapter with controlled model responses.
 - 8 inherited story workflow tests and 5 inherited API compatibility tests passed separately. The older story tests deliberately enable offline fallback in their own test process; normal generation keeps it disabled.
 - All 6 hand-authored fixture mandatory-repair sets match their stated expectations. Exact values and candidate/mandatory distinctions are in `fixture_results.json`.
 - `node --check web/app.js` passed.
