@@ -126,6 +126,10 @@ def configure(deepseek_pro=False):
 def safe_error(error):
     """Describe failures without printing remote bodies, prompts or credentials."""
     text = str(error).lower()
+    if 'certificate' in text:
+        return 'TLS 证书校验失败：检查 Python 的证书配置和代理；请勿关闭证书校验。'
+    if 'ssl' in text or 'tls' in text:
+        return 'HTTPS/TLS 连接异常中断；请运行 .venv/bin/python scripts/diagnose_deepseek.py 对比默认连接与直连。'
     if '401' in text or '403' in text:
         return '认证或权限失败：检查 key、服务选择和模型权限。'
     if '404' in text or 'model' in text and 'not found' in text:

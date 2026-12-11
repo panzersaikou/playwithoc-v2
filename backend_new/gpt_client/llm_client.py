@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -42,6 +43,29 @@ class JsonExtractionError(ValueError):
     def __init__(self, message: str, content: str):
         super().__init__(message)
         self.content = content
+
+
+class ModelConnectionError(RuntimeError):
+    """A transport failure, separate from model output and HTTP API errors."""
+
+    def __init__(self, provider: str, error: Exception):
+        reason = error.reason if isinstance(error, urllib.error.URLError) else error
+        detail = str(reason).lower()
+        self.retryable = True
+        if isinstance(reason, ssl.SSLCertVerificationError) or "certificate_verify_failed" in detail:
+            message = "TLS certificate verification failed; check Python's trusted certificates and network proxy."
+            self.retryable = False
+        elif isinstance(reason, ssl.SSLEOFError) or "unexpected_eof" in detail:
+            message = "TLS connection closed unexpectedly (SSL EOF); check the Python/network/proxy path."
+        elif isinstance(reason, ssl.SSLError):
+            message = "TLS connection failed; check Python/OpenSSL and the network proxy."
+            self.retryable = False
+        elif isinstance(reason, TimeoutError) or "timed out" in detail:
+            message = "API connection timed out; check network access and the request timeout."
+        else:
+            message = "API connection failed; check network access and the endpoint."
+        # Never include the underlying URL, proxy credentials, key or response body.
+        super().__init__(f"{provider}: {message}")
 
 
 def get_client():
@@ -156,8 +180,8 @@ def _post_aigc_chat(messages, max_tokens: int, temperature: Optional[float] = No
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"AIGC API HTTP {exc.code}: {body}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"AIGC API connection failed: {exc}") from exc
+    except (urllib.error.URLError, OSError) as exc:
+        raise ModelConnectionError("AIGC", exc) from exc
 
     try:
         return json.loads(raw)
@@ -211,8 +235,8 @@ def _post_deepseek_chat(
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"DeepSeek API HTTP {exc.code}: {body}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"DeepSeek API connection failed: {exc}") from exc
+    except (urllib.error.URLError, OSError) as exc:
+        raise ModelConnectionError("DeepSeek", exc) from exc
 
     try:
         return json.loads(raw)
@@ -239,6 +263,8 @@ def _message_content(response: dict, provider_label: str = "LLM") -> str:
 
 
 def _is_transient_aigc_error(error: Exception) -> bool:
+    if isinstance(error, ModelConnectionError):
+        return error.retryable
     text = str(error).lower()
     transient_terms = (
         "timeout",
@@ -372,6 +398,9 @@ def _json_with_retries(fetch_content, max_tokens: int = 1200) -> dict:
         try:
             last_content = fetch_content()
             return _extract_json_object(last_content)
+        except ModelConnectionError:
+            # The transport layer already used its bounded retry budget.
+            raise
         except Exception as exc:
             last_error = exc
             if attempt >= attempts:
@@ -418,12 +447,17 @@ def call_single_json(
                 lambda: _deepseek_message_with_retries(messages, max_tokens, temperature, json_mode=True),
                 max_tokens,
             )
+        except ModelConnectionError:
+            # Changing JSON mode cannot repair a failed TLS connection.
+            raise
         except Exception as json_mode_error:
             try:
                 return _json_with_retries(
                     lambda: _deepseek_message_with_retries(messages, max_tokens, temperature, json_mode=False),
                     max_tokens,
                 )
+            except ModelConnectionError:
+                raise
             except Exception as plain_mode_error:
                 raise RuntimeError(
                     "DeepSeek JSON generation failed. "

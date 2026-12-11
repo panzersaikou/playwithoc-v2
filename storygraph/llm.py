@@ -70,6 +70,8 @@ class Model:
                 if not isinstance(out, dict):
                     raise ValueError('Non-object response')
                 return out
+            except self.legacy_client.ModelConnectionError as exc:
+                raise ModelUnavailable(str(exc) + ' No graph candidate was saved.') from None
             except Exception:
                 raise ModelUnavailable('Inherited model API failed; check the original provider settings. No graph candidate was saved.') from None
         if not self.base.startswith("https://") and not self.base.startswith(("http://localhost:","http://127.0.0.1:")):

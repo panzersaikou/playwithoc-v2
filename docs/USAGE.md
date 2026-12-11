@@ -75,6 +75,34 @@ python scripts/configure_api.py --deepseek-pro
 
 Pro 同时支持思考与非思考模式。本预设先用非思考模式保持交互和短连接检查直接；仍然是 Pro 模型。要测试思考模式，可在 `.env` 设 `DEEPSEEK_THINKING=enabled`、`DEEPSEEK_REASONING_EFFORT=high` 后重启，并为生成预留足够输出额度。[官方文档](https://api-docs.deepseek.com/guides/thinking_mode/)说明省略 thinking 字段默认开启思考，因此程序会明确发送 enabled 或 disabled。
 
+### DeepSeek 出现 SSL EOF / TLS 连接中断
+
+`UNEXPECTED_EOF_WHILE_READING` 表示 TLS 连接异常中断；仅凭这一条不能确定是代理、网络还是服务端原因。它也不能证明 key 或 JSON 参数有误。客户端现在将这类错误单独报告，默认最多发起两次连接尝试，不再因连接失败反复切换 JSON / 普通模式。图模块也会保留可操作的连接错误提示。
+
+先在 Mac 的仓库根目录检查同一个 Python 环境（不读取 key，不生成故事）：
+
+```bash
+.venv/bin/python scripts/diagnose_deepseek.py
+```
+
+脚本对比 urllib 默认连接和绕过 HTTP 代理的直连，每次 socket 操作超时 15 秒；始终校验证书。无 key 请求 `/models` 返回 **HTTP 401 是预期结果**，只说明收到了 HTTP 响应。它与带 key 的正式请求返回 401（需检查认证）含义不同。Python 在 macOS 上可能自动读取系统代理，因此 curl 成功不保证 Python 使用相同连接路径。
+
+如果默认连接失败、直连返回 401，临时仅让 DeepSeek 绕过 HTTP 代理再检查真实请求：
+
+```bash
+NO_PROXY=api.deepseek.com no_proxy=api.deepseek.com .venv/bin/python scripts/configure_api.py --check
+```
+
+如果两个真实 API 检查成功，按 Ctrl+C 停止原 Flask 进程，再用相同设置启动：
+
+```bash
+NO_PROXY=api.deepseek.com no_proxy=api.deepseek.com .venv/bin/python -m storygraph.legacy_server
+```
+
+这些设置只作用于该进程，不用关闭连接服务器的 SSH 或校园 VPN；它们也不保证绕过 VPN/TUN 路由。如果默认 Python 检查已经返回 401，直接运行 `.venv/bin/python scripts/configure_api.py --check`。若仍报错，请保留诊断输出与错误类型，不要发送 key 或整份 `.env`。
+
+参考：[DeepSeek Chat Completions](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)、[Python urllib 代理行为](https://docs.python.org/3.11/library/urllib.request.html#urllib.request.ProxyHandler)、[Python SSLEOFError](https://docs.python.org/3.11/library/ssl.html#ssl.SSLEOFError)。
+
 ## 3. 启动完整工作流
 
 首次安装完整故事页面（需要 Node.js/npm），在仓库根目录运行：
