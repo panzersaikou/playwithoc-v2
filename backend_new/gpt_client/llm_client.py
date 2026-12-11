@@ -17,7 +17,7 @@ DEEPSEEK_API_URL = os.getenv(
     "DEEPSEEK_API_URL",
     "https://api.deepseek.com/chat/completions",
 )
-DEFAULT_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-flash")
+DEFAULT_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-pro")
 DEFAULT_TIMEOUT = float(os.getenv("LLM_TIMEOUT", os.getenv("DEEPSEEK_TIMEOUT", "60")))
 DEFAULT_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", os.getenv("DEEPSEEK_TEMPERATURE", "0.65")))
 DEFAULT_RETRIES = int(os.getenv("LLM_RETRIES", "1"))
@@ -87,7 +87,7 @@ def _normalize_aigc_model(model: str) -> str:
 
 def _normalize_deepseek_model(model: str) -> str:
     clean = (model or "").strip()
-    return DEEPSEEK_MODEL_ALIASES.get(clean.lower(), clean or "deepseek-v4-flash")
+    return DEEPSEEK_MODEL_ALIASES.get(clean.lower(), clean or "deepseek-v4-pro")
 
 
 def _provider() -> str:
@@ -181,12 +181,18 @@ def _post_deepseek_chat(
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
 
-    thinking = os.getenv("DEEPSEEK_THINKING", DEEPSEEK_THINKING).lower()
-    if thinking not in {"", "0", "false", "off", "none", "disabled"}:
-        payload["thinking"] = {"type": thinking}
+    thinking = os.getenv("DEEPSEEK_THINKING", DEEPSEEK_THINKING).strip().lower()
+    if thinking in {"", "0", "false", "off", "none", "disabled"}:
+        thinking = "disabled"
+    elif thinking in {"1", "true", "on", "enabled"}:
+        thinking = "enabled"
+    else:
+        raise RuntimeError("DEEPSEEK_THINKING must be enabled or disabled.")
+    # DeepSeek enables thinking when this field is omitted; explicitly send disabled.
+    payload["thinking"] = {"type": thinking}
 
     effort = os.getenv("DEEPSEEK_REASONING_EFFORT", DEEPSEEK_REASONING_EFFORT)
-    if effort:
+    if effort and thinking == "enabled":
         payload["reasoning_effort"] = effort
 
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")

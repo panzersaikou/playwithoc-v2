@@ -23,6 +23,51 @@ def client_module():
 
 
 class ApiSetupTests(unittest.TestCase):
+    def test_deepseek_pro_preset_only_prompts_for_key_and_keeps_existing_story(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp)
+            target = root / 'backend_new/.env'
+            target.parent.mkdir()
+            target.write_text('LLM_PROVIDER=aigc\nDEEPSEEK_API_KEY=saved-local-test\nDEEPSEEK_MODEL=old-model\nDEEPSEEK_API_URL=https://example.com/wrong\nSTORY_WORKSPACE_ROOT=/existing/story\n')
+            with patch.object(configure_api, 'ROOT', root), patch('builtins.input', side_effect=AssertionError('Unexpected URL/model prompt')), patch('getpass.getpass', return_value=''), contextlib.redirect_stdout(io.StringIO()) as out:
+                configure_api.configure(deepseek_pro=True)
+            values = configure_api.values_from(target)
+            self.assertEqual(values['DEEPSEEK_API_KEY'], 'saved-local-test')
+            self.assertEqual(values['DEEPSEEK_MODEL'], 'deepseek-v4-pro')
+            self.assertEqual(values['DEEPSEEK_API_URL'], 'https://api.deepseek.com/chat/completions')
+            self.assertEqual(values['DEEPSEEK_BASE_URL'], 'https://api.deepseek.com')
+            self.assertEqual(values['LLM_PROVIDER'], 'deepseek')
+            self.assertEqual(values['DEEPSEEK_THINKING'], 'disabled')
+            self.assertEqual(values['DEEPSEEK_RESPONSE_FORMAT'], '1')
+            self.assertEqual(values['LLM_TIMEOUT'], '180')
+            self.assertEqual(values['STORY_WORKSPACE_ROOT'], '/existing/story')
+            self.assertNotIn('saved-local-test', out.getvalue())
+
+    def test_deepseek_pro_requests_explicit_mode_in_story_and_graph(self):
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps({'choices': [{'message': {'content': '{"ok":true}'}}]}).encode()
+        config = {'LLM_PROVIDER': 'deepseek', 'DEEPSEEK_API_KEY': 'local-test', 'DEEPSEEK_MODEL': 'deepseek-v4-pro',
+                  'DEEPSEEK_THINKING': 'disabled', 'DEEPSEEK_REASONING_EFFORT': 'high',
+                  'DEEPSEEK_RESPONSE_FORMAT': '1', 'LLM_TIMEOUT': '180'}
+        with patch.dict(os.environ, config, clear=True), patch('urllib.request.urlopen', return_value=response) as requests:
+            client = client_module()
+            self.assertEqual(client.call_single_json('Return JSON', 'Test'), {'ok': True})
+            self.assertEqual(Model().call('Return JSON', {'action': 'test'}), {'ok': True})
+            self.assertEqual(requests.call_count, 2)
+            for call in requests.call_args_list:
+                self.assertEqual(call.args[0].full_url, 'https://api.deepseek.com/chat/completions')
+                body = json.loads(call.args[0].data)
+                self.assertEqual(body['model'], 'deepseek-v4-pro')
+                self.assertEqual(body['thinking'], {'type': 'disabled'})
+                self.assertNotIn('reasoning_effort', body)
+                self.assertEqual(body['response_format'], {'type': 'json_object'})
+                self.assertEqual(call.kwargs['timeout'], 180)
+            os.environ.update(DEEPSEEK_THINKING='enabled', DEEPSEEK_REASONING_EFFORT='low')
+            client.call_single_text('System', 'Test')
+            body = json.loads(requests.call_args.args[0].data)
+            self.assertEqual(body['thinking'], {'type': 'enabled'})
+            self.assertEqual(body['reasoning_effort'], 'low')
+
     def test_explicit_provider_unifies_graph_and_story_even_with_old_generic_settings(self):
         with patch.dict(os.environ, {'LLM_PROVIDER': 'deepseek', 'DEEPSEEK_API_KEY': 'local-test',
                                     'DEEPSEEK_MODEL': 'selected-model', 'LLM_API_KEY': 'old-test',

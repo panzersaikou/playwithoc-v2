@@ -61,6 +61,20 @@ python scripts/configure_api.py
 
 密钥在你本机输入，不显示在终端，保存到被 git 忽略的 `backend_new/.env`。填写你原来实际可用的模型名称。向导发送两个简短请求，分别检查原故事与图接口，不发送已有故事。检查已保存的配置可用 `python scripts/configure_api.py --check`；保存但暂不请求模型可加 `--skip-check`。配置变更后重启服务。
 
+### 使用 DeepSeek 官方 Pro
+
+2026-12-12 已核对 [官方模型列表](https://api-docs.deepseek.com/quick_start/pricing/) 与 [官方调用示例](https://api-docs.deepseek.com/)：当前 Pro 的 API 名称是 `deepseek-v4-pro`，列出的版本为 DeepSeek-V4-Pro-0813。Chat Completions 是模型请求接口，完整地址为 `https://api.deepseek.com/chat/completions`；SDK 的 base URL 则是 `https://api.deepseek.com`。
+
+不想手动填写地址和模型时，在仓库根目录执行：
+
+```bash
+python scripts/configure_api.py --deepseek-pro
+```
+
+此预设只询问 DeepSeek 官方 key（已有则回车沿用），自动写入正确地址、`deepseek-v4-pro`、JSON 输出、180 秒超时和非思考模式。故事生成、Director 对话、补图、重写使用同一模型；已有故事目录和数据库配置保留。结束时会发起真实连接检查；未使用真实 key 的自动化测试只能证明请求参数正确。
+
+Pro 同时支持思考与非思考模式。本预设先用非思考模式保持交互和短连接检查直接；仍然是 Pro 模型。要测试思考模式，可在 `.env` 设 `DEEPSEEK_THINKING=enabled`、`DEEPSEEK_REASONING_EFFORT=high` 后重启，并为生成预留足够输出额度。[官方文档](https://api-docs.deepseek.com/guides/thinking_mode/)说明省略 thinking 字段默认开启思考，因此程序会明确发送 enabled 或 disabled。
+
 ## 3. 启动完整工作流
 
 首次安装完整故事页面（需要 Node.js/npm），在仓库根目录运行：

@@ -61,11 +61,11 @@ def ask(label, default='', required=False):
         print('这一项需要填写。')
 
 
-def configure():
+def configure(deepseek_pro=False):
     dest = ROOT / 'backend_new/.env'
     values = {**values_from(ROOT / '.env'), **values_from(dest)}
     print('配置故事生成、对话、补图和重写，共用同一个模型服务。密钥只保存到本机 backend_new/.env。')
-    old = ask('原项目 .env 的路径（可拖入终端；没有则回车）').strip("'\"")
+    old = '' if deepseek_pro else ask('原项目 .env 的路径（可拖入终端；没有则回车）').strip("'\"")
     imported = {}
     if old:
         source = Path(old).expanduser()
@@ -78,13 +78,14 @@ def configure():
         imported = {k: v for k, v in values_from(source).items()
                     if k.startswith(('LLM_', 'AIGC_', 'DEEPSEEK_'))}
         values.update(imported)
-    print('1 = 学校 AIGC；2 = DeepSeek 官方；3 = 其他 OpenAI 兼容接口')
+    if not deepseek_pro:
+        print('1 = 学校 AIGC；2 = DeepSeek 官方；3 = 其他 OpenAI 兼容接口')
     choices = {'1': 'aigc', '2': 'deepseek', '3': 'compatible'}
     previous = values.get('LLM_PROVIDER', '').lower()
     if previous == 'openai':
         previous = 'compatible'
     default = next((n for n, p in choices.items() if p == previous), '')
-    choice = ask('选择服务编号', default, required=True)
+    choice = '2' if deepseek_pro else ask('选择服务编号', default, required=True)
     if choice not in choices:
         raise ValueError('请选择 1、2 或 3。')
     provider = choices[choice]
@@ -97,9 +98,13 @@ def configure():
     key = getpass.getpass('API key（输入不显示' + ('；直接回车沿用已保存的 key' if existing else '') + '）: ').strip() or existing
     if not key or key == 'replace_me':
         raise ValueError('需要实际可用的 API key；没有写入配置。')
-    url = validate_url(ask('接口地址（兼容接口填 /v1 根地址；AIGC/DeepSeek 填完整 chat/completions 地址）',
-                           values.get(url_name) or default_url, required=True))
-    model = ask('你原来能成功调用的模型名称', values.get(model_name, ''), required=True)
+    if deepseek_pro:
+        url, model = 'https://api.deepseek.com/chat/completions', 'deepseek-v4-pro'
+        print('使用 DeepSeek 官方 Pro：' + model + '；接口：' + url)
+    else:
+        url = validate_url(ask('接口地址（兼容接口填 /v1 根地址；AIGC/DeepSeek 填完整 chat/completions 地址）',
+                               values.get(url_name) or default_url, required=True))
+        model = ask('你原来能成功调用的模型名称', values.get(model_name, ''), required=True)
     settings = {**imported, 'LLM_PROVIDER': provider, key_name: key, url_name: url,
                 model_name: model, 'STORY_DEMO_USE_LLM': '1', 'STORY_ALLOW_FALLBACK': '0'}
     if provider == 'deepseek':
@@ -107,6 +112,10 @@ def configure():
         settings['DEEPSEEK_THINKING'] = values.get('DEEPSEEK_THINKING', 'disabled')
         settings['DEEPSEEK_REASONING_EFFORT'] = values.get('DEEPSEEK_REASONING_EFFORT', '')
         settings['DEEPSEEK_RESPONSE_FORMAT'] = values.get('DEEPSEEK_RESPONSE_FORMAT', '0')
+    if deepseek_pro:
+        settings.update(DEEPSEEK_THINKING='disabled', DEEPSEEK_REASONING_EFFORT='',
+                        DEEPSEEK_RESPONSE_FORMAT='1', LLM_TIMEOUT='180', DEEPSEEK_TIMEOUT='180')
+        print('Pro 预设采用非思考模式、JSON 输出和 180 秒超时。')
     save_settings(dest, settings)
     overridden = sorted(k for k, v in settings.items() if k in os.environ and os.environ[k] != v)
     if overridden:
@@ -161,12 +170,14 @@ def check_connection():
 
 def main():
     parser = argparse.ArgumentParser(description='Configure and test real story/graph model APIs locally')
-    parser.add_argument('--check', action='store_true', help='Check saved configuration without editing it')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='Check saved configuration without editing it')
+    mode.add_argument('--deepseek-pro', action='store_true', help='Set official DeepSeek Pro URL/model automatically; ask only for the key')
     parser.add_argument('--skip-check', action='store_true', help='Save configuration without calling the API')
     args = parser.parse_args()
     try:
         if not args.check:
-            configure()
+            configure(deepseek_pro=args.deepseek_pro)
         return 0 if args.skip_check or check_connection() else 1
     except (EOFError, KeyboardInterrupt):
         print('\n配置已取消。')

@@ -12,6 +12,8 @@
 
 在已安装 Python 依赖的环境中运行 `python scripts/configure_api.py`，在本机复用旧配置或输入实际 key，向导会检查原故事和图接口。完整安装步骤见 [USAGE.md](docs/USAGE.md)。
 
+直接使用 DeepSeek 官方 Pro：`python scripts/configure_api.py --deepseek-pro`。自动填写官方地址和 `deepseek-v4-pro`，只需在本机输入 key，然后检查故事与图 API。
+
 ## 独立图案例
 
 需要 Python **3.11+**。独立图算法案例和 8020 服务使用标准库，无需 pip、npm、Neo4j 或 API key。完整故事工作流及集成测试需要安装 `backend_new/requirements.txt`。
