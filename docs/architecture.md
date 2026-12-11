@@ -22,6 +22,14 @@ State support is evaluated before each event. Future sources cannot support earl
 
 ## Rewriting
 
+### v2.1 cast and place updates
+
+New episode-local profiles live in an atomically replaced `init/cast_additions.json`. Their entrance plan records the path, its last beat, an optional related character, and an optional prior event. Availability follows the actual ancestor prefix, not all mainline events with a smaller numeric index. Profiles become graph characters when they appear in accepted/draft beat participants. First appearances are important events. Registration does not rewrite past prose or populate past character knowledge.
+
+`init/locations.json` is a reusable place catalog; `scene_location` on each beat records the chosen ID, name and confirmation status. The catalog alone does not establish that any scene occurs there. Imported unknown settings receive separate placeholder IDs. Only two confirmed events at the same known place receive a `shared_location` edge. Model-supplied changes cannot mark themselves author-confirmed.
+
+Soft propagation uses a max-priority heap for maximum-product paths over the union of old/new edges, multiplying edge weight and decay per hop. With weights in [0,1] and decay < 1, cycles cannot improve a path indefinitely. The hard-reference/state-support fixed point is independent of this score. Regression checks compare heap results to exhaustive simple-path enumeration on small graphs; six hand-authored dependency fixtures remain separate from that oracle. These checks validate implementation behavior, not the quality of extracted story semantics.
+
 The model produces an event contract together with text. Rewriting is a separate candidate stage, and model checks are heuristic. Missing API configuration produces an explicit error; fixture prose is never presented as live generated output. Manual repairs are marked author-supplied and structurally validated only. A model failure leaves the accepted revision unchanged.
 
 The prototype does not yet search for a globally minimal repair or automatically insert an earlier evidence event. For locked outcomes, it reports missing prerequisites and possible existing sources. An author can repair earlier unlocked events in bidirectional mode, then commit only if all remaining constraints hold.

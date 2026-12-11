@@ -41,6 +41,9 @@ export const uploadOCImage = async ({ user_id, oc_name, image }) => {
 export const initEpisode = (payload) =>
   http.post("/episode/init", payload); // {user_id,saga_id,episode_title,world_name,oc_names,outline}
 
+export const addEpisodeCharacter = (payload) => http.post('/api/v1/episodes/characters', payload);
+export const addEpisodeLocation = (payload) => http.post('/api/v1/episodes/locations', payload);
+
 // 2) Subepisode 初始化
 export const initSubepisode = (payload) =>
   http.post("/subepisode/init", payload); // {saga_id,episode_id,description,characters}

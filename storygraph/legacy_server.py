@@ -152,7 +152,7 @@ def mount_graph(app, service, bridge):
             d = request.get_json() or {}
             methods = {'preview': service.preview, 'propose': service.propose,
                        'rewrite': service.rewrite, 'commit': service.commit,
-                       'generate': service.generate, 'annotate': service.annotate}
+                       'generate': service.generate, 'annotate': service.annotate, 'locations': service.add_location}
             if operation in methods:
                 return methods[operation](pid, d)
             if operation == 'publish':
@@ -171,6 +171,9 @@ def create_app():
     load_dotenv(ROOT / 'backend_new/.env')
     load_dotenv(ROOT / '.env')
     sys.path.insert(0, str(ROOT / 'backend_new'))
+    from story_client import demo_workspace_service
+    # The application factory may be used after the engine was imported by a CLI/test.
+    demo_workspace_service.SESS_ROOT = os.getenv('STORY_WORKSPACE_ROOT') or str(ROOT / 'backend_new/sagas')
     spec = importlib.util.spec_from_file_location('playwithoc_inherited_app', ROOT / 'backend_new/app.py')
     legacy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(legacy)

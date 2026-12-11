@@ -4,3 +4,5 @@
 .legacy-panel .actions { flex-wrap: wrap; align-items: end; }
 .legacy-panel label { display: grid; gap: 6px; min-width: 180px; }
 .legacy-panel[hidden] { display: none; }
+
+.location-review{margin:12px 0;padding:12px;border:1px solid #d5c9a7;border-radius:8px;background:#fff9e9}.location-review button{margin:4px}

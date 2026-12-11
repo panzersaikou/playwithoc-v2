@@ -131,6 +131,7 @@ class Model:
                 raise ValidationError("Generated entities must be lists")
             updated[key].extend(entities)
         updated["events"].append(event)
+        event['location_status'] = 'proposed'
         updated = validate_story(updated)
         if not materialize(updated)["events"][eid]["valid"]:
             raise ValidationError("Generated event requires unsupported information")
@@ -146,6 +147,9 @@ class Model:
                         {"story":story,"target":e,"instruction":instruction,"patch_fields":sorted(EVENT_FIELDS)})
         if not isinstance(out.get("patch"),dict):
             raise ValidationError("Model did not return an event patch")
+        out['patch'].pop('location_status', None)
+        if out['patch'].get('location_id', e['location_id']) != e['location_id']:
+            out['patch']['location_status'] = 'proposed'
         return out["patch"]
 
     def repair(self, story, eid, impact):
@@ -158,6 +162,10 @@ class Model:
                         "available_before":materialize(story)["events"][eid]["before"]})
         if not isinstance(out.get("patch"),dict):
             raise ValidationError("Model did not return a repair patch")
+        out['patch'].pop('location_status', None)
+        target = next(e for e in story['events'] if e['id'] == eid)
+        if out['patch'].get('location_id', target['location_id']) != target['location_id']:
+            out['patch']['location_status'] = 'proposed'
         return out["patch"]
 
     def verify(self, story, eid):
@@ -182,7 +190,8 @@ class Model:
                         'new_locations:[], initial_facts:[]}. Do not return rewritten prose. '
                         'Only use initial_facts explicitly established in the starting setup, never facts learned in later events. '
                         'Use the same fact keys for a fact across events. Only necessary causal prerequisites belong in requires. '
-                        'Reuse existing character IDs. New locations must be supported by the existing text.', {'story': story})
+                        'Reuse existing character IDs. New locations must be supported by the existing text. '
+                        'Keep author-confirmed location_id values unchanged; report contradictions instead of silently changing them.', {'story': story})
         rows = out.get('events')
         expected = {e['id'] for e in story['events']}
         if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
@@ -201,6 +210,10 @@ class Model:
             row = indexed[event['id']]
             if set(row) - allowed:
                 raise ValidationError('Annotation cannot change prose or other event fields')
+            if event.get('location_status') == 'confirmed' and row.get('location_id', event['location_id']) != event['location_id']:
+                raise ValidationError('Annotation conflicts with an author-confirmed location; review that event first')
+            if event.get('location_status') != 'confirmed' and row.get('location_id', event['location_id']) != event['location_id']:
+                event['location_status'] = 'proposed'
             event.update({k: v for k, v in row.items() if k != 'id'})
         updated = validate_story(updated)
         state = materialize(updated)

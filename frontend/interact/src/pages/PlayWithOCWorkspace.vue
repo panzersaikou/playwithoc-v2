@@ -317,7 +317,17 @@
                 <div class="field-hint">
                   Checked characters are passed to this operation. Unchecked OCs stay in the episode library but should not drive this beat.
                 </div>
+                <div v-if="!demoMode && !selectedEpisodeId" class="field-hint">
+                  Initialize or open an episode to add characters and confirm the setting for the first beat.
+                </div>
               </div>
+
+              <StorySetupTools v-if="!demoMode && selectedEpisodeId && ['Generate', 'Continue', 'Branch'].includes(operation)"
+                :key="`${sagaId}:${selectedEpisodeId}:${activeBranchId}`"
+                :saga-id="sagaId" :episode-id="selectedEpisodeId" :user-id="userId" :branch-id="activeBranchId"
+                :beats="visibleBeatNodes" :character-names="focalCharacterNames" :library-o-cs="libraryOCs"
+                :locations="timeline.locations || []" :location-choice="locationChoice" :disabled="loading" :allow-character="operation !== 'Branch'"
+                @character-added="onCharacterAdded" @location-added="onLocationAdded" @location-change="locationChoice = $event" />
 
               <div class="field" v-if="operation === 'Revise' || operation === 'Branch'">
                 <label>Target Beat</label>
@@ -814,6 +824,7 @@
 </template>
 
 <script>
+import StorySetupTools from '@/components/StorySetupTools.vue';
 import { baseURL } from "../api/http";
 import {
   queryOCs,
@@ -1090,6 +1101,7 @@ By the time Viktor watched her leave through the rain, Alice had already decided
 
 export default {
   name: "PlayWithOCWorkspace",
+  components: { StorySetupTools },
   props: {
     initialDemoMode: {
       type: Boolean,
@@ -1127,6 +1139,7 @@ export default {
       selectedEpisodeId: "",
       selectedOCNames: [],
       selectedActors: [],
+      locationChoice: { id: '', confirmed: false },
       episodeForm: {
         episode_title: "",
         outline: ""
@@ -1237,6 +1250,8 @@ export default {
       return this.timeline.nodes;
     },
     focalCharacterNames() {
+      const available = this.timeline.available_cast_by_branch?.[this.activeBranchId];
+      if (!this.demoMode && available) return available;
       const names = this.ocs.map((oc) => oc.name).filter(Boolean);
       return names.length ? names : this.selectedOCNames;
     },
@@ -1494,8 +1509,9 @@ export default {
         }
         return Boolean(this.intentText.trim());
       }
-      if (this.operation === "Branch") return this.canBranch;
+      if (this.operation === "Branch") return this.canBranch && !this.loading && this.locationChoice.id && this.locationChoice.confirmed;
       if (this.operation === "Revise") return this.canLoadScene && this.intentText.trim();
+      if (this.loading || !this.locationChoice.id || !this.locationChoice.confirmed) return false;
       if (this.operation === "Continue") return this.canLoadScene && this.intentText.trim();
       return this.canGenerateBeat;
     },
@@ -1621,11 +1637,14 @@ export default {
     this.clearDemoTimers();
   },
   watch: {
+    selectedEpisodeId() { this.locationChoice = { id: '', confirmed: false }; },
     selectedNodeId(id) {
       const node = this.timelineItems.find((item) => item.id === id);
       if (node) this.selectNode(node, false);
     },
     activeBranchId() {
+      this.locationChoice = { id: '', confirmed: false };
+      this.selectedActors = this.selectedActors.filter(name => this.focalCharacterNames.includes(name));
       const current = this.timelineItems.find((item) => item.id === this.selectedNodeId);
       if (!current && this.timelineItems.length) {
         this.selectNode(this.timelineItems[0]);
@@ -1633,6 +1652,14 @@ export default {
     }
   },
   methods: {
+    async onCharacterAdded(profile) {
+      await this.loadTimeline(this.selectedEpisodeId, { preserveCandidate: true });
+      this.selectedActors = [...new Set([...this.selectedActors, profile.name])];
+    },
+    onLocationAdded(place) {
+      this.timeline.locations = [...(this.timeline.locations || []).filter(p => p.id !== place.id), place];
+      this.locationChoice = { id: place.id, confirmed: false };
+    },
     openEventGraph() {
       const params = new URLSearchParams({ saga_id: this.sagaId, episode_id: this.selectedEpisodeId,
         branch_id: this.activeBranchId || 'main' });
@@ -2147,7 +2174,7 @@ export default {
       });
     },
     syncSelectedOCs() {
-      const byName = Object.fromEntries(this.libraryOCs.map((oc) => [oc.name, oc]));
+      const byName = Object.fromEntries([...this.libraryOCs, ...(this.timeline.episode_profiles || [])].map((oc) => [oc.name, oc]));
       const selected = this.selectedOCNames.map((name) => byName[name] || { name, role: "OC" });
       this.ocs = selected.map((oc) => ({
         ...oc,
@@ -2158,8 +2185,9 @@ export default {
       if (this.demoMode) return;
       const memoryNames = Object.keys(this.timeline.agent_memory || {});
       const episodeNames = this.timeline.episode_context?.selected_characters || [];
+      const profileNames = (this.timeline.episode_profiles || []).map(oc => oc.name);
       const beatNames = this.beatNodes.flatMap((beat) => beat.participants || []);
-      const names = [...new Set([...episodeNames, ...memoryNames, ...beatNames])].filter(Boolean);
+      const names = [...new Set([...episodeNames, ...profileNames, ...memoryNames, ...beatNames])].filter(Boolean);
       if (!names.length) return;
       this.selectedOCNames = names;
       this.syncSelectedOCs();
@@ -2394,7 +2422,11 @@ export default {
           saga_id: this.sagaId,
           episode_id: episodeId,
           description: this.intentText,
-          characters: this.selectedActors.length ? this.selectedActors : this.selectedOCNames
+          characters: this.selectedActors.length ? this.selectedActors : this.focalCharacterNames,
+          location_id: this.locationChoice.id,
+          location_confirmed: this.locationChoice.confirmed,
+          parent_beat_id: this.latestVisibleBeat?.beat_id || '',
+          branch_id: this.activeBranchId
         });
         const subepisodeId = subRes.data.data.subepisode_id;
         localStorage.setItem("subepisode_id", subepisodeId);
@@ -2408,6 +2440,7 @@ export default {
         });
         this.rewriteResult = null;
         await this.loadTimeline();
+        this.locationChoice = { ...this.locationChoice, confirmed: false };
         const node = this.beatNodes.find((item) => item.ref?.subepisode_id === subepisodeId);
         if (node) this.selectNode(node);
         this.rewriteResult = null;
@@ -2422,7 +2455,9 @@ export default {
           saga_id: ref.saga_id,
           episode_id: ref.episode_id,
           description: this.intentText,
-          characters: this.selectedActors.length ? this.selectedActors : this.selectedOCNames,
+          characters: this.selectedActors.length ? this.selectedActors : this.focalCharacterNames,
+          location_id: this.locationChoice.id,
+          location_confirmed: this.locationChoice.confirmed,
           parent_beat_id: parentBeatId,
           branch_id: parentNode?.branch_id || "main",
           branch_label: parentNode?.branch_label || "",
@@ -2443,6 +2478,7 @@ export default {
           this.activeBranchId = subRes.data.data.branch_id;
         }
         await this.loadTimeline();
+        this.locationChoice = { ...this.locationChoice, confirmed: false };
         const node = this.beatNodes.find((item) => item.ref?.subepisode_id === subepisodeId);
         if (node) this.selectNode(node);
       });
@@ -2485,11 +2521,15 @@ export default {
           episode_id: episodeId,
           parent_beat_id: branchRef.subepisode_id,
           description: this.intentText,
-          characters: this.selectedActors.length ? this.selectedActors : this.selectedNode?.participants || this.selectedOCNames
+          characters: this.selectedActors.length ? this.selectedActors : this.selectedNode?.participants || this.focalCharacterNames,
+          location_id: this.locationChoice.id,
+          location_confirmed: this.locationChoice.confirmed
         });
         const data = res.data.data;
         localStorage.setItem("subepisode_id", data.subepisode_id);
         await this.loadTimeline();
+        this.activeBranchId = data.branch_id || 'main';
+        this.locationChoice = { ...this.locationChoice, confirmed: false };
         const node = this.beatNodes.find((item) => item.ref.subepisode_id === data.subepisode_id);
         if (node) this.selectNode(node);
         this.rewriteResult = null;

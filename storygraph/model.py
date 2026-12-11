@@ -12,9 +12,9 @@ DEFAULT_WEIGHTS = {
     "review_threshold": 0.35,
     "decay": 0.85,
 }
-EVENT_FIELDS = {"title", "text", "summary", "participants", "location_id", "important",
+EVENT_FIELDS = {"title", "text", "summary", "participants", "location_id", "location_status", "important",
                 "importance_reason", "status", "requires", "effects", "references"}
-REFERENCE_FIELDS = {"title", "text", "summary", "participants", "location_id", "status",
+REFERENCE_FIELDS = {"title", "text", "summary", "participants", "location_id", "location_status", "status",
                     "requires", "effects", "important", "importance_reason", "*"}
 ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 
@@ -87,6 +87,12 @@ def validate_story(raw):
                 "Event has unknown participants")
         require(len(e["participants"]) == len(set(e["participants"])), "Duplicate participant")
         require(e.get("location_id") in locs, "Event has unknown location")
+        from .locations import known_name
+        place = next(p for p in s['locations'] if p['id'] == e['location_id'])
+        unknown_place = place.get('unknown') or not known_name(place['name'])
+        e.setdefault('location_status', 'unknown' if unknown_place else 'confirmed')
+        require(e['location_status'] in ('unknown', 'proposed', 'confirmed'), 'Invalid location confirmation status')
+        require(not unknown_place or e['location_status'] != 'confirmed', 'Give an unknown location a specific name before confirming it')
         e.setdefault("important", False)
         require(type(e["important"]) is bool, "important must be boolean")
         e.setdefault("importance_reason", "")

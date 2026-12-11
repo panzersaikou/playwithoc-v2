@@ -2,6 +2,7 @@
 from copy import deepcopy
 from itertools import combinations
 import hashlib
+import heapq
 import json
 
 from .model import EVENT_FIELDS, apply_patch, validate_story, validate_weights
@@ -69,6 +70,8 @@ def _state_list(state):
 
 def build_graph(story, weights=None, state=None):
     w = validate_weights(weights)
+    from .locations import known_name
+    known_places = {p['id'] for p in story['locations'] if known_name(p['name']) and not p.get('unknown')}
     state = state or materialize(story)
     nodes, edges = [], []
     for kind in ("characters", "locations"):
@@ -80,7 +83,8 @@ def build_graph(story, weights=None, state=None):
                       "important": e["important"], "locked": e["locked"], "status": e["status"]})
         for p in e["participants"]:
             edges.append({"source": p, "target": e["id"], "type": "participates", "weight": 0})
-        edges.append({"source": e["location_id"], "target": e["id"], "type": "located_at", "weight": 0})
+        edges.append({"source": e["location_id"], "target": e["id"], "type": "located_at", "weight": 0,
+                      "confirmation": e.get('location_status', 'confirmed')})
         for ref in e["references"]:
             edges.append({"source": ref["event_id"], "target": e["id"], "type": "references",
                           "weight": w["references"], "kind": ref["kind"], "fields": ref["fields"],
@@ -92,7 +96,8 @@ def build_graph(story, weights=None, state=None):
         if shared:
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_character",
                           "weight": w["shared_character"], "entities": shared})
-        if a["location_id"] == b["location_id"]:
+        if (a["location_id"] == b["location_id"] and a['location_id'] in known_places and
+                a.get('location_status', 'confirmed') == b.get('location_status', 'confirmed') == 'confirmed'):
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_location",
                           "weight": w["shared_location"], "entities": [a["location_id"]]})
     for i, edge in enumerate(edges):
@@ -178,9 +183,11 @@ def analyze(story, target_id, patch, weights=None, mode="bidirectional"):
             adjacency.setdefault(dst, []).append((src, {**edge, "reverse": True}))
     scores = {target_id: 1.0} if fields else {}
     paths = {target_id: []}
-    pending = [target_id] if fields else []
+    pending = [(-1.0, target_id)] if fields else []
     while pending:
-        src = pending.pop(0)
+        negative_score, src = heapq.heappop(pending)
+        if -negative_score < scores.get(src, 0) - 1e-9:
+            continue
         for dst, edge in adjacency.get(src, []):
             if mode == "forward" and order[dst] < target_order:
                 continue
@@ -189,7 +196,7 @@ def analyze(story, target_id, patch, weights=None, mode="bidirectional"):
                 scores[dst] = score
                 paths[dst] = paths[src] + [{"from": src, "to": dst, "type": edge["type"],
                                            "weight": edge["weight"], "reverse": edge.get("reverse", False)}]
-                pending.append(dst)
+                heapq.heappush(pending, (-score, dst))
     impacts = []
     conflicts = []
     baseline = {r["event_id"]: r["decision"] for r in baseline_scope(old, target_id)}
@@ -224,6 +231,8 @@ def analyze(story, target_id, patch, weights=None, mode="bidirectional"):
                        not before["events"][e["id"]]["valid"]]
     target_issue = after["events"][target_id]["missing"] if new_by_id[target_id]["status"] == "active" else []
     return {"target_id": target_id, "changed_fields": sorted(fields), "weights": w, "mode": mode,
+            "location_warnings": [{'event_id': e['id'], 'status': e['location_status']}
+                                  for e in old['events'] if e['status'] == 'active' and e['location_status'] != 'confirmed'],
             "impacts": impacts, "conflicts": conflicts, "upstream_repairs": upstream,
             "existing_issues": existing_issues, "target_missing": target_issue,
             "before_state": before["state"], "after_state": after["state"],

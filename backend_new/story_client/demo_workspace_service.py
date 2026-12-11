@@ -95,10 +95,17 @@ def _list_dirs(path: Path) -> List[str]:
 
 def _load_episode(saga_id: str, episode_id: str) -> Dict:
     base = _episode_base(saga_id, episode_id)
+    from storygraph.cast import additions_at
+    from storygraph.locations import location_catalog
+    original = _read_json(base / 'init/ocs.json', [])
+    additions = additions_at(base)
     return {
         "director": _read_json(base / "init" / "director.json", {}),
         "world": _read_json(base / "init" / "world.json", {}),
-        "ocs": _read_json(base / "init" / "ocs.json", []),
+        "ocs": original + additions,
+        "base_ocs": original,
+        "cast_additions": additions,
+        "locations": location_catalog(base),
         "memory": _read_json(base / "memory" / "global.json", {}),
         "agent_memory": _load_agent_memories(base),
     }
@@ -112,6 +119,25 @@ def _load_agent_memories(ep_base: Path) -> Dict:
         name = data.get("name") or path.name.replace(".memory.json", "")
         memories[name] = data
     return memories
+
+
+def _episode_at_beat(saga_id, episode_id, beat_id):
+    from storygraph.cast import episode_for_path
+    beats = _episode_beats(saga_id, episode_id)
+    target = _find_beat(beats, beat_id)
+    if target is None:
+        raise ValueError('Beat was not found.')
+    branch = target.get('branch_id') or 'main'
+    path = _context_beats_for_new_beat(beats, {'branch_id': branch, 'parent_beat_id': beat_id}, False)
+    episode = episode_for_path(_load_episode(saga_id, episode_id), path, branch)
+    # An entrance planned after this beat is not part of the beat being revised.
+    excluded = {p['name'] for p in episode.get('cast_additions', [])
+                if p['story_entry']['after_beat_id'] == beat_id and p['name'] not in target.get('characters', [])}
+    episode['ocs'] = [p for p in episode['ocs'] if p['name'] not in excluded]
+    for name in excluded:
+        episode['agent_memory'].pop(name, None)
+    episode['director']['selected_characters'] = [p['name'] for p in episode['ocs']]
+    return episode
 
 
 def _episode_beats(saga_id: str, episode_id: str) -> List[Dict]:
@@ -180,29 +206,22 @@ def _same_timeline_beats(beats: List[Dict], target: Dict, include_target: bool =
 
 
 def _context_beats_for_new_beat(beats: List[Dict], lineage: Dict, is_branch: bool) -> List[Dict]:
+    from storygraph.legacy import _lineage
     parent_id = lineage.get("parent_beat_id") or lineage.get("branch_from")
-    if not parent_id:
-        return beats
-    parent = _find_beat(beats, parent_id)
-    if not parent:
-        return beats
-    parent_index = parent.get("beat_index", 0)
-    if is_branch:
-        return [
-            beat for beat in beats
-            if beat.get("branch_id", "main") == parent.get("branch_id", "main")
-            and beat.get("beat_index", 0) <= parent_index
-        ]
-    if lineage.get("branch_id") != "main":
-        return [
-            beat for beat in beats
-            if (
-                beat.get("branch_id") == lineage.get("branch_id")
-                or beat.get("branch_id", "main") == "main"
-            )
-            and beat.get("beat_index", 0) <= parent_index
-        ]
-    return beats
+    parent = _find_beat(beats, parent_id) if parent_id else None
+    if parent_id and not parent:
+        raise ValueError('Parent beat was not found.')
+    branch = (parent.get('branch_id') or 'main') if is_branch and parent else (lineage.get('branch_id') or 'main')
+    if not beats and branch == 'main':
+        return []
+    rows = _lineage([{'id': b['subepisode_id'], 'meta': b} for b in beats], branch)
+    path = [r['meta'] for r in rows]
+    if parent_id:
+        ids = [b['subepisode_id'] for b in path]
+        if parent_id not in ids:
+            raise ValueError('Parent beat does not belong to this path.')
+        path = path[:ids.index(parent_id) + 1]
+    return path
 
 
 def _main_beat_count(beats: List[Dict]) -> int:
@@ -387,6 +406,8 @@ def _compact_oc_profiles(episode: Dict, characters: List[str]) -> List[Dict]:
             "appearance": profile.get("appearance", ""),
             "goal": profile.get("goal", ""),
             "relationship": profile.get("relationship", ""),
+            "background": profile.get("background", ""),
+            "story_entry": profile.get("story_entry"),
         })
     return selected
 
@@ -545,6 +566,13 @@ def _generate_beat_payload(
         "Never mention author intent, prompt, instruction, system, workspace, JSON, or beat mechanics inside the story. "
         "If the author instruction is short or grammatically rough, infer a vivid scene from it instead of repeating it. "
         "Use the selected OC profiles and previous beats as continuity constraints. "
+        "A story_entry is the author's plan for a NEW main character, not evidence that they already appeared. "
+        "On their first appearance, dramatize the entry_note and intended relationship. Never insert them retroactively "
+        "into earlier scenes or grant knowledge of those scenes without a source. If linked_event_id is supplied, "
+        "make that connection explicit in this scene and add a field-specific graph reference supported by the prose. "
+        "Honor confirmed_scene_location exactly; this is the author's confirmed primary setting for this beat. "
+        "Always return graph_contract.location_id and new_locations with named places; reuse graph_context.locations IDs. "
+        "If the setting is genuinely unspecified, leave location_id empty rather than inventing a place. "
         "Non-focal OCs in the episode context are background only; do not mention or update them unless "
         "the author instruction or previous accepted beats explicitly bring them into this beat. "
         "Every focal character must either act, speak, notice something, or have a visible relationship-state shift. "
@@ -559,6 +587,7 @@ def _generate_beat_payload(
     user = json.dumps({
         "graph_context": generation_context(episode, previous_beats, lineage, SESS_ROOT),
         "author_instruction": instruction,
+        "confirmed_scene_location": episode.get('confirmed_scene_location'),
         "focal_characters": characters,
         "selected_oc_profiles": _compact_oc_profiles(episode, characters),
         "current_character_states": _current_character_states(episode, characters),
@@ -719,6 +748,8 @@ def initialize_sub_episode(
     branch_id: str = "",
     branch_label: str = "",
     is_branch: bool = False,
+    location_id: str = '',
+    location_confirmed: bool = False,
 ) -> Dict:
     selected_characters = selected_characters or []
     ep_base = _episode_base(saga_id, parent_episode_id)
@@ -739,7 +770,19 @@ def initialize_sub_episode(
     beat_index = lineage["beat_index"]
     episode = _load_episode(saga_id, parent_episode_id)
     context_beats = _context_beats_for_new_beat(previous_beats, lineage, is_branch)
+    from storygraph.cast import episode_for_path, validate_focal_characters
+    from storygraph.locations import select_location, generated_location
+    episode = episode_for_path(episode, context_beats, lineage['branch_id'])
+    validate_focal_characters(episode, selected_characters)
+    episode['confirmed_scene_location'] = select_location(episode['locations'], location_id, location_confirmed)
     generated = _generate_beat_payload(description, selected_characters, beat_index, episode, context_beats, lineage)
+    scene_location = generated_location(generated, episode, subepisode_id)
+    previously_seen = {name for beat in context_beats for name in beat.get('characters', [])}
+    introduced = [p['name'] for p in episode.get('cast_additions', [])
+                  if p['name'] in selected_characters and p['name'] not in previously_seen]
+    if introduced and isinstance(generated.get('graph_contract'), dict) and generated['graph_contract']:
+        generated['graph_contract'].update(important=True,
+                    importance_reason='Main-character introduction: ' + ', '.join(introduced))
     title = _clean_beat_title(generated["title"])
     story = generated["story"]
     state_snapshot = _state_snapshot_from_delta(
@@ -776,6 +819,8 @@ def initialize_sub_episode(
         "llm_error": generated.get("llm_error", ""),
         "status": "draft",
         "graph_contract": generated.get("graph_contract", {}),
+        "scene_location": scene_location,
+        "introduced_characters": introduced,
         "graph_text_hash": hashlib.sha256(story.encode()).hexdigest() if generated.get("graph_contract") else "",
         "created_at": _now(),
     }
@@ -816,6 +861,7 @@ def initialize_sub_episode(
         "character_state_snapshot": state_snapshot,
         "collected_info": collected_info,
         "llm_used": generated.get("llm_used", False),
+        "scene_location": scene_location,
         "llm_error": generated.get("llm_error", ""),
     }
 
@@ -848,7 +894,14 @@ def run_sub_constrained_turn(
         "branch_origin": brief.get("branch_origin", ""),
         "branch_step": brief.get("branch_step", 0),
     }
-    generated = _generate_beat_payload(instruction, actors, beat_index, episode, previous_beats, lineage)
+    context_beats = _context_beats_for_new_beat(previous_beats, {**lineage, 'parent_beat_id': subepisode_id}, False)
+    from storygraph.cast import episode_for_path, validate_focal_characters
+    episode = _episode_at_beat(saga_id, episode_id, subepisode_id)
+    validate_focal_characters(episode, actors)
+    episode['confirmed_scene_location'] = brief.get('scene_location') if brief.get('scene_location', {}).get('status') == 'confirmed' else None
+    generated = _generate_beat_payload(instruction, actors, beat_index, episode, context_beats, lineage)
+    from storygraph.locations import generated_location
+    scene_location = generated_location(generated, episode, subepisode_id)
     story = generated["story"]
     turn = {
         "turn": turn_index,
@@ -871,17 +924,13 @@ def run_sub_constrained_turn(
     mem.setdefault("commitments", []).extend(generated.get("commitments", []))
     _write_json(sub_base / "memory" / "global.json", mem)
 
-    _apply_character_state_delta(
-        saga_id,
-        episode_id,
-        actors,
-        generated.get("character_state_delta", {}),
-        story,
-        f"Turn {turn_index}",
-    )
+    if lineage['branch_id'] == 'main':
+        _apply_character_state_delta(saga_id, episode_id, actors,
+                                     generated.get('character_state_delta', {}), story, f'Turn {turn_index}')
     brief["character_state_delta"] = generated.get("character_state_delta", {})
     # A turn is not the accepted beat until finalize. Keep the contract beside that turn.
     _write_json(turn_dir / 'graph.json', {'graph_contract': generated.get('graph_contract', {}),
+                                        'scene_location': scene_location,
                                         'graph_text_hash': hashlib.sha256(story.encode()).hexdigest()})
     brief["character_state_snapshot"] = _state_snapshot_from_delta(
         episode,
@@ -1230,6 +1279,7 @@ def build_story_timeline(saga_id: str, episode_id: str = "") -> Dict:
                 "accepted_revision": brief.get("accepted_revision") or (accepted_marker if isinstance(accepted_marker, dict) else {}),
                 "status": status,
                 "participants": brief.get("characters", []),
+                "scene_location": brief.get('scene_location', {}),
                 "character_state_delta": brief.get("character_state_delta", {}),
                 "character_state_snapshot": brief.get("character_state_snapshot") or brief.get("character_state_delta", {}),
                 "collected_info": brief.get("collected_info", {}),
@@ -1304,16 +1354,28 @@ def build_story_timeline(saga_id: str, episode_id: str = "") -> Dict:
             if root_beat:
                 branch_map[branch_id]["branch_root_label"] = root_beat.get("display_label") or root_beat.get("title", "")
 
+    available_cast = {}
+    if episode_id:
+        from storygraph.cast import episode_for_path
+        from storygraph.legacy import _lineage
+        source_beats = _episode_beats(saga_id, episode_id)
+        for branch in branch_map:
+            rows = _lineage([{'id': b['subepisode_id'], 'meta': b} for b in source_beats], branch) if source_beats else []
+            visible = episode_for_path(episode_data, [r['meta'] for r in rows], branch)
+            available_cast[branch] = [p['name'] for p in visible['ocs']]
     return {
         "saga_id": saga_id,
         "episode_id": episode_id,
         "workspace_version": workspace_version,
+        "available_cast_by_branch": available_cast,
         "nodes": nodes,
         "beats": beats,
         "edges": edges,
         "branches": list(branch_map.values()),
         "agent_memory": episode_memory,
         "episode_context": _compact_episode_context(episode_data) if episode_id else {},
+        "episode_profiles": episode_data.get('ocs', []) if episode_id else [],
+        "locations": episode_data.get('locations', []) if episode_id else [],
     }
 
 
@@ -1322,6 +1384,7 @@ def load_director_context(saga_id: str, episode_id: str = "", subepisode_id: str
     subepisode = {}
     final_story = ""
     if episode_id and subepisode_id:
+        episode = _episode_at_beat(saga_id, episode_id, subepisode_id)
         sub_base = _sub_base(saga_id, episode_id, subepisode_id)
         subepisode = {
             "brief": _read_json(sub_base / "init" / "director.json", {}),
@@ -1422,8 +1485,6 @@ def rewrite_story(
     sub_base = _sub_base(saga_id, episode_id, subepisode_id)
     if not sub_base.is_dir():
         raise RuntimeError("Subepisode not found.")
-    _clear_candidate_markers(sub_base)
-
     current = _subepisode_story(sub_base)
     all_beats = _episode_beats(saga_id, episode_id)
     target_brief = _read_json(sub_base / "init" / "director.json", {})
@@ -1444,8 +1505,10 @@ def rewrite_story(
     }
     same_timeline = _same_timeline_beats(all_beats, target, include_target=False)
     later_beats = [beat for beat in same_timeline if int(beat.get("beat_index") or 0) > int(target_index or 0)]
+    episode = _episode_at_beat(saga_id, episode_id, subepisode_id)
+    from storygraph.cast import validate_focal_characters
+    validate_focal_characters(episode, target_characters)
     scope = _revision_scope(instruction, target, later_beats)
-    episode = _load_episode(saga_id, episode_id)
 
     fallback_candidate = (
         f"{current.strip()}\n\n"
@@ -1504,6 +1567,7 @@ def rewrite_story(
         "llm_error": generation.get("llm_error", ""),
         "created_at": _now(),
     }
+    _clear_candidate_markers(sub_base)
     _write_json(sub_base / "candidate" / "revision.json", payload)
     _write_text(sub_base / "candidate" / "story.txt", candidate)
     return payload
@@ -1522,7 +1586,7 @@ def _propagate_revision_to_beat(
     brief = _read_json(sub_base / "init" / "director.json", {})
     current = _subepisode_story(sub_base)
     characters = brief.get("characters", [])
-    episode = _load_episode(saga_id, episode_id)
+    episode = _episode_at_beat(saga_id, episode_id, beat_id)
     fallback_story = (
         f"{current.strip()}\n\n"
         "After the earlier revision, the same event is reinterpreted through the updated relationship state. "

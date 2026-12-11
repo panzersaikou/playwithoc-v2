@@ -65,7 +65,7 @@ class Store:
             if r is None:
                 raise KeyError("Revision not found")
             return {"id":pid, "version":r["version"], "head":p["head"], "parent_project":p["parent_project"],
-                    "story":json.loads(r["story"]), "metadata":json.loads(r["metadata"])}
+                    "story":validate_story(json.loads(r["story"])), "metadata":json.loads(r["metadata"])}
 
     def list(self):
         with self.connection() as db:

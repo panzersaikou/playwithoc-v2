@@ -433,6 +433,36 @@ def list_episodes_legacy():
     return _episodes_response(request.args.get("saga_id", ""))
 
 
+@app.post('/api/v1/episodes/characters')
+def episode_add_character():
+    def action():
+        from storygraph.cast import add_character
+        data = _payload()
+        _require(data, 'saga_id', 'episode_id', 'entry_note')
+        profile = data.get('profile')
+        if data.get('existing_oc_name'):
+            _require(data, 'user_id')
+            profile = next((p for p in save_oc.query_all_oc(data['user_id'])
+                            if p.get('name') == data['existing_oc_name']), None)
+            if profile is None:
+                raise ValueError('OC was not found in your library.')
+        return _ok(add_character(SESS_ROOT, data['saga_id'], data['episode_id'], profile,
+                                data['entry_note'], data.get('branch_id', 'main'),
+                                data.get('after_beat_id', ''), data.get('related_character', ''),
+                                data.get('relationship', ''), data.get('linked_beat_id', '')))
+    return _handle(action)
+
+
+@app.post('/api/v1/episodes/locations')
+def episode_add_location():
+    def action():
+        from storygraph.locations import add_location
+        data = _payload()
+        _require(data, 'saga_id', 'episode_id', 'name')
+        return _ok(add_location(SESS_ROOT, data['saga_id'], data['episode_id'], data['name'], data.get('description', '')))
+    return _handle(action)
+
+
 @app.get("/api/v1/sagas/<saga_id>/episodes")
 def list_episodes(saga_id):
     return _episodes_response(saga_id)
@@ -542,6 +572,8 @@ def subepisode_init():
             branch_id=data.get("branch_id", ""),
             branch_label=data.get("branch_label", ""),
             is_branch=bool(data.get("is_branch")),
+            location_id=data.get('location_id', ''),
+            location_confirmed=data.get('location_confirmed', False),
         )
         return _ok(result)
 
@@ -818,6 +850,8 @@ def director_branch():
             parent_beat_id=parent_beat_id,
             branch_label=data.get("branch_label", ""),
             is_branch=True,
+            location_id=data.get('location_id', ''),
+            location_confirmed=data.get('location_confirmed', False),
         )
         return _ok(result)
 

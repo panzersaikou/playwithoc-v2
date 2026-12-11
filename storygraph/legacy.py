@@ -78,12 +78,16 @@ def _lineage(rows, branch, seen=None):
 
 
 def convert(episode_dir, branch_id='main'):
+    from .cast import additions_at, available_additions
+    from .locations import known_name, location_catalog
     episode = Path(episode_dir).resolve()
     setup = read_json(episode / 'init/director.json', {})
     world = read_json(episode / 'init/world.json', {})
     profiles = read_json(episode / 'init/ocs.json', [])
     rows = _lineage(_rows(episode), branch_id)
     profiles = profiles if isinstance(profiles, list) else []
+    profiles += available_additions(additions_at(episode), [dict(r['meta'], subepisode_id=r['id']) for r in rows],
+                                    branch_id, appeared_only=True)
     names = sorted({n for r in rows for n in r['meta'].get('characters', [])} |
                    {p['name'] for p in profiles if isinstance(p, dict) and p.get('name')})
     by_name = {p['name']: p for p in profiles if isinstance(p, dict) and p.get('name')}
@@ -91,6 +95,7 @@ def convert(episode_dir, branch_id='main'):
     default_place = setup.get('chapter_place') or '地点未标注'
     places = [default_place] + [p for p in world.get('locations', []) if isinstance(p, str) and p.strip()]
     locations = {stable_id('l_', n): {'id': stable_id('l_', n), 'name': n} for n in places}
+    locations.update({p['id']: p for p in location_catalog(episode)})
     story = {'schema_version': 1, 'title': setup.get('episode_title') or episode.name,
              'branch_id': branch_id, 'characters': characters, 'locations': [],
              'initial_facts': [], 'events': [],
@@ -105,6 +110,18 @@ def convert(episode_dir, branch_id='main'):
                   stable_id('l_', default_place), text)
         e['summary'] = meta.get('summary') or text[:180]
         e['source_beat_id'] = old_id
+        scene = meta.get('scene_location') or {}
+        if scene.get('status') in ('confirmed', 'proposed') and known_name(scene.get('name')):
+            locations[scene['id']] = {'id': scene['id'], 'name': scene['name']}
+            e['location_id'] = scene['id']
+            e['location_status'] = scene['status']
+        elif known_name(default_place):
+            e['location_status'] = 'proposed'
+        else:
+            unknown_id = stable_id('l_unknown_', old_id)
+            locations[unknown_id] = {'id': unknown_id, 'name': '待确认 · ' + e['title'], 'unknown': True}
+            e['location_id'] = unknown_id
+            e['location_status'] = 'unknown'
         e['locked'] = (meta.get('branch_id') or 'main') != branch_id
         if meta.get('status') == 'cancelled':
             e['status'] = 'cancelled'
@@ -116,11 +133,18 @@ def convert(episode_dir, branch_id='main'):
             for field in CONTRACT_FIELDS:
                 if field in contract:
                     e[field] = deepcopy(contract[field])
-            e['location_id'] = contract.get('location_id', e['location_id'])
+            if (scene.get('status') != 'confirmed' and contract.get('location_id') in locations and
+                    known_name(locations[contract['location_id']]['name']) and not locations[contract['location_id']].get('unknown')):
+                e['location_id'] = contract['location_id']
+                e['location_status'] = 'proposed' if known_name(locations[e['location_id']]['name']) else 'unknown'
         else:
             pending.append(e['id'])
+        if meta.get('introduced_characters'):
+            e['important'] = True
+            e['importance_reason'] = 'Main-character introduction: ' + ', '.join(meta['introduced_characters'])
         story['events'].append(e)
-    story['locations'] = list(locations.values())
+    used_locations = {e['location_id'] for e in story['events']}
+    story['locations'] = [p for p in locations.values() if p['id'] in used_locations or known_name(p['name'])]
     saved = read_json(episode / 'graph' / (stable_id('branch_', branch_id) + '.json'), {})
     current_texts = {r['id']: text_hash(r['text']) for r in rows}
     if saved.get('source_texts') and all(current_texts.get(k) == v for k, v in saved['source_texts'].items()):
@@ -134,8 +158,10 @@ def convert(episode_dir, branch_id='main'):
         # Malformed or now-inapplicable generated contracts must not block reading old prose.
         for e in story['events']:
             e.update(requires=[], effects=[], references=[], important=False, importance_reason='')
-            e['location_id'] = stable_id('l_', default_place)
-        story['locations'] = [{'id': stable_id('l_', default_place), 'name': default_place}]
+            if e['location_id'] not in {p['id'] for p in story['locations']}:
+                e['location_id'] = stable_id('l_', default_place)
+                e['location_status'] = 'unknown'
+                story['locations'].append({'id': e['location_id'], 'name': default_place})
         story['initial_facts'] = []
         story['provenance']['pending_event_ids'] = [e['id'] for e in story['events']]
         story = validate_story(story)
@@ -161,6 +187,7 @@ def generation_context(episode, previous_beats, lineage=None, root=None):
             accepted_state = saved.get('state', [])
     return {'initial_facts': initial, 'accepted_graph_state': accepted_state,
             'characters': [{'id': stable_id('c_', n), 'name': n} for n in names],
+            'locations': episode.get('locations', []),
             'default_location': {'id': stable_id('l_', place), 'name': place},
             'previous_events': [{'id': stable_id('e_', b['subepisode_id']),
                                  'story': b.get('final_story') or b.get('draft_story') or '',
@@ -234,6 +261,9 @@ class LegacyBridge:
                         continue
                     folder = episode / 'subepisodes' / e['source_beat_id']
                     meta = read_json(folder / 'init/director.json', {})
+                    place = next(p for p in story['locations'] if p['id'] == e['location_id'])
+                    meta['scene_location'] = {'id': place['id'], 'name': place['name'],
+                                              'status': e['location_status']}
                     meta.update(title=e['title'], summary=e['summary'],
                                 characters=[names[c] for c in e['participants']],
                                 status='cancelled' if e['status'] == 'cancelled' else 'accepted',

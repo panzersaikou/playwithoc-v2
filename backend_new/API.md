@@ -2,6 +2,16 @@
 
 Base URL: `http://127.0.0.1:5001`
 
+## v2.1 episode cast and locations
+
+- `POST /api/v1/episodes/characters`: `saga_id`, `episode_id`, `entry_note`, and either `profile` (object with `name`, optional `personality`, `goal`, `background`, `ability`, `appearance`) or `existing_oc_name` plus `user_id`. Optional `branch_id` (default `main`), `after_beat_id` (current path's last beat; empty for a new episode), `related_character`, `relationship`, and `linked_beat_id`. The anchor must still be current, related characters must be available, and the linked beat must belong to that path. Returns `character` and its stable `character_id`. This stores an episode-local entrance plan, not an already-happened event.
+- `POST /api/v1/episodes/locations`: `saga_id`, `episode_id`, `name`, optional `description`. Returns a reusable `{id,name,description}` place; matching names are reused without renaming existing places.
+- `/subepisode/init` and `/api/v1/director/branch` accept `location_id` and boolean `location_confirmed`. A supplied ID requires explicit `true`; the returned model location must match before saving. Omitting both remains compatible with older clients, but its setting is suggested/unknown until reviewed.
+- Director timeline responses now include `episode_profiles`, `available_cast_by_branch`, `locations`, and each beat's `scene_location`.
+- `POST /api/projects/<pid>/locations` adds a place to a graph workspace. It uses the graph API's `X-Workspace-Token` and current `version`, with a `name`. It returns `{location,version}` without changing any event. Set an event's `location_id` and `location_status` through the usual preview/repair/commit flow.
+
+`location_status` is `confirmed`, `proposed` or `unknown`. Only confirmed co-location contributes a review edge. The original API response envelope below applies to episode endpoints; graph endpoints retain their existing direct JSON responses.
+
 All successful API responses use:
 
 ```json

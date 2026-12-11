@@ -115,6 +115,24 @@ class Service:
         return self.store.commit(pid, p['version'], updated, {'operation': 'annotate_existing_story',
                                  'text_verification': {'status': 'model_checked', 'model': self.model.model}})
 
+    def add_location(self, pid, data):
+        from .legacy import stable_id
+        from .locations import known_name
+        p = self.store.get(pid)
+        if p['version'] != data.get('version'):
+            raise ConflictError('Workspace changed; refresh before adding a location')
+        name = data.get('name', '')
+        require(known_name(name) and len(name) <= 120, 'Enter a specific location name, up to 120 characters')
+        name = ' '.join(name.split())
+        existing = next((loc for loc in p['story']['locations'] if loc['name'].casefold() == name.casefold()), None)
+        if existing:
+            return {'location': existing, 'version': p['version']}
+        loc = {'id': stable_id('l_', name), 'name': name}
+        story = deepcopy(p['story'])
+        story['locations'].append(loc)
+        updated = self.store.commit(pid, p['version'], validate_story(story), {'operation': 'add_location'})
+        return {'location': loc, 'version': updated['version']}
+
     def create(self, title):
         s = base()
         s["title"] = title.strip() or "新故事"

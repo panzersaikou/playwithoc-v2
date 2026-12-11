@@ -1,5 +1,7 @@
 # PlayWithOC v2 — Event Graph Lab
 
+**v2.1：写作中添加主角、逐 Beat 确认地点、修正未知地点传播。** 更新命令、现有故事操作和验收步骤见 [v2.1 使用说明](docs/V2_1.md)。
+
 以**事件**为修订单元的故事实验原型。在生成正文时同时生成角色、地点、状态前提、状态变化和关键事件引用；编辑后沿依赖分析影响范围，再生成和校验重写候选。
 
 这是在原 PlayWithOC 工作流上加入事件图的研究原型。原版 `panzersaikou/playwithoc-demo` 仓库保持不变；v2 已恢复 `backend_new/` 和 `frontend/interact/`，保留 OC、世界观、Episode/Beat、生成、Finalize、Director 和分支 API，并新增图修订入口。当前算法对照比较的是原版的**共同人物候选门槛**，不是完整 v1 LLM 的最终输出。
