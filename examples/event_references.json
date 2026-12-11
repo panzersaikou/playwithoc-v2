@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "title": "失窃事件的回声",
+  "branch_id": "main",
+  "characters": [
+    {
+      "id": "alice",
+      "name": "Alice",
+      "description": ""
+    },
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "description": ""
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "description": ""
+    },
+    {
+      "id": "guard",
+      "name": "守卫",
+      "description": ""
+    }
+  ],
+  "locations": [
+    {
+      "id": "workshop",
+      "name": "工坊",
+      "description": ""
+    },
+    {
+      "id": "library",
+      "name": "图书馆",
+      "description": ""
+    },
+    {
+      "id": "tower",
+      "name": "钟楼",
+      "description": ""
+    },
+    {
+      "id": "dock",
+      "name": "码头",
+      "description": ""
+    }
+  ],
+  "initial_facts": [
+    {
+      "scope": "world",
+      "key": "entrance",
+      "value": "tower"
+    },
+    {
+      "scope": "alice",
+      "key": "entrance",
+      "value": "tower"
+    }
+  ],
+  "events": [
+    {
+      "id": "e0",
+      "order": 0,
+      "title": "开篇预示",
+      "summary": "开篇预示",
+      "text": "Alice 望着码头：“今晚那里会有麻烦。”",
+      "participants": [
+        "alice"
+      ],
+      "location_id": "workshop",
+      "requires": [],
+      "effects": [],
+      "references": [
+        {
+          "event_id": "e2",
+          "kind": "foreshadows",
+          "fields": [
+            "location_id"
+          ],
+          "required": true
+        }
+      ],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e2",
+      "order": 2,
+      "title": "档案失窃",
+      "summary": "档案失窃",
+      "text": "Viktor 在码头偷走了档案。",
+      "participants": [
+        "viktor"
+      ],
+      "location_id": "dock",
+      "requires": [],
+      "effects": [],
+      "references": [],
+      "important": true,
+      "importance_reason": "后续情节的信息来源",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e3",
+      "order": 3,
+      "title": "无关的同名事件",
+      "summary": "无关的同名事件",
+      "text": "Alice 发现自己收藏的另一份档案也丢了。",
+      "participants": [
+        "alice"
+      ],
+      "location_id": "workshop",
+      "requires": [],
+      "effects": [],
+      "references": [],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e4",
+      "order": 4,
+      "title": "回忆失窃地点",
+      "summary": "回忆失窃地点",
+      "text": "Mira 告诉守卫：“我们调查的是码头那次失窃。”",
+      "participants": [
+        "mira",
+        "guard"
+      ],
+      "location_id": "library",
+      "requires": [],
+      "effects": [],
+      "references": [
+        {
+          "event_id": "e2",
+          "kind": "recalls",
+          "fields": [
+            "location_id",
+            "status"
+          ],
+          "required": true
+        }
+      ],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    }
+  ]
+}

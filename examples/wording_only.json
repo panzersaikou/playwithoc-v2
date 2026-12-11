@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "title": "钟楼密道",
+  "branch_id": "main",
+  "characters": [
+    {
+      "id": "alice",
+      "name": "Alice",
+      "description": ""
+    },
+    {
+      "id": "viktor",
+      "name": "Viktor",
+      "description": ""
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "description": ""
+    },
+    {
+      "id": "guard",
+      "name": "守卫",
+      "description": ""
+    }
+  ],
+  "locations": [
+    {
+      "id": "workshop",
+      "name": "工坊",
+      "description": ""
+    },
+    {
+      "id": "library",
+      "name": "图书馆",
+      "description": ""
+    },
+    {
+      "id": "tower",
+      "name": "钟楼",
+      "description": ""
+    },
+    {
+      "id": "dock",
+      "name": "码头",
+      "description": ""
+    }
+  ],
+  "initial_facts": [
+    {
+      "scope": "world",
+      "key": "entrance",
+      "value": "tower"
+    },
+    {
+      "scope": "alice",
+      "key": "entrance",
+      "value": "tower"
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "order": 1,
+      "title": "告知入口",
+      "summary": "告知入口",
+      "text": "Alice 压低声音：“入口在钟楼。”Viktor 点头记下。",
+      "participants": [
+        "alice",
+        "viktor"
+      ],
+      "location_id": "workshop",
+      "requires": [
+        [
+          {
+            "scope": "alice",
+            "key": "entrance",
+            "value": "tower"
+          }
+        ]
+      ],
+      "effects": [
+        {
+          "scope": "viktor",
+          "key": "entrance",
+          "value": "tower"
+        }
+      ],
+      "references": [],
+      "important": true,
+      "importance_reason": "后续情节的信息来源",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e2",
+      "order": 2,
+      "title": "转述给 Mira",
+      "summary": "转述给 Mira",
+      "text": "Viktor 告诉 Mira：“入口在钟楼。”Mira 相信了他。",
+      "participants": [
+        "viktor",
+        "mira"
+      ],
+      "location_id": "library",
+      "requires": [
+        [
+          {
+            "scope": "viktor",
+            "key": "entrance",
+            "value": "tower"
+          }
+        ]
+      ],
+      "effects": [
+        {
+          "scope": "mira",
+          "key": "entrance",
+          "value": "tower"
+        }
+      ],
+      "references": [],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e4",
+      "order": 4,
+      "title": "带守卫出发",
+      "summary": "带守卫出发",
+      "text": "Mira 对守卫说：“跟我来，我知道钟楼入口的位置。”",
+      "participants": [
+        "mira",
+        "guard"
+      ],
+      "location_id": "tower",
+      "requires": [
+        [
+          {
+            "scope": "mira",
+            "key": "entrance",
+            "value": "tower"
+          }
+        ]
+      ],
+      "effects": [
+        {
+          "scope": "world",
+          "key": "guard_destination",
+          "value": "tower"
+        }
+      ],
+      "references": [],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    },
+    {
+      "id": "e5",
+      "order": 5,
+      "title": "修理台灯",
+      "summary": "修理台灯",
+      "text": "Alice 留在工坊，拧紧台灯的螺丝。",
+      "participants": [
+        "alice"
+      ],
+      "location_id": "workshop",
+      "requires": [],
+      "effects": [],
+      "references": [],
+      "important": false,
+      "importance_reason": "",
+      "status": "active",
+      "locked": false
+    }
+  ]
+}

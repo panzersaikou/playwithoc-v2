@@ -1,0 +1,16 @@
+[project]
+name = "playwithoc-v2"
+version = "0.1.0"
+description = "Event-level narrative revision with provenance-aware graph impact analysis"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+playwithoc-v2 = "storygraph.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["storygraph"]
