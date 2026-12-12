@@ -1,6 +1,6 @@
 <template>
-  <div class="create-character">
-    <header class="topbar">
+  <div class="create-character" :class="{embedded}">
+    <header v-if="!embedded" class="topbar">
       <div class="brand">
         <div class="brand-icon">P</div>
         <div>
@@ -23,11 +23,11 @@
           <span class="status-pill">{{ statusText }}</span>
         </div>
 
-        <label>User ID</label>
-        <input v-model="userId" placeholder="user123" />
+        <template v-if="!embedded"><label>User ID</label>
+        <input v-model="userId" placeholder="user123" /></template>
 
         <label>Character Name</label>
-        <input v-model="ocName" placeholder="Alice" />
+        <input v-model="ocName" maxlength="80" placeholder="Alice" />
 
         <label>Gender</label>
         <select v-model="ocGender">
@@ -45,11 +45,11 @@
         ></textarea>
 
         <div class="actions">
-          <button class="primary-btn" :disabled="!canSubmit || loading" @click="generateCharacter">
+          <button class="primary-btn" :disabled="!canSubmit || loading || disabled || (embedded && !!generatedOC.name)" @click="generateCharacter">
             <span v-if="loading" class="button-spinner"></span>
-            {{ loading ? "Generating OC + AI Portrait..." : "Generate OC" }}
+            {{ loading ? "Generating OC…" : embedded ? "Generate & add OC" : "Generate OC" }}
           </button>
-          <button class="secondary-btn" @click="$router.push('/view')">
+          <button v-if="!embedded" class="secondary-btn" @click="$router.push('/view')">
             View OC Library
           </button>
         </div>
@@ -62,13 +62,13 @@
         <button class="image-slot" type="button" @click="$refs.imageInput.click()">
           <div v-if="loading" class="portrait-loading">
             <span class="portrait-spinner"></span>
-            <strong>AI Generating Portrait</strong>
-            <span>Creating a visual anchor for this OC. You can still upload your own image after generation.</span>
+            <strong>Generating profile</strong>
+            <span>Saving this OC to your library.</span>
           </div>
           <img v-else-if="imageUrl" :src="imageUrl" alt="AI generated character" />
           <div v-else-if="!loading">
-            <strong>AI Generate Portrait</strong>
-            <span>Click to upload or replace the portrait used for avatar/card display.</span>
+            <strong>Add portrait · optional</strong>
+            <span>Choose an image before generation to include it in this OC card.</span>
           </div>
         </button>
         <input ref="imageInput" class="hidden-input" type="file" accept="image/*" @change="onImageSelected" />
@@ -101,9 +101,11 @@ import { ocAssetUrl, uploadOCImage } from "@/api/story";
 
 export default {
   name: "CreateCharacter",
+  props: { embedded: Boolean, account: String, disabled: Boolean, taken: {type: Array, default: () => []} },
+  emits: ["created", "busy"],
   data() {
     return {
-      userId: "user123",
+      userId: this.account || "user123",
       ocName: "",
       ocGender: "female",
       ocDescription: "",
@@ -131,12 +133,18 @@ export default {
       this.imageUrl = this.imageFile ? URL.createObjectURL(this.imageFile) : "";
     },
     async generateCharacter() {
+      if(this.embedded && this.taken.some(n=>n.toLowerCase()===this.ocName.trim().toLowerCase())){
+        this.error="That name is already in this story. Choose another name.";
+        return;
+      }
       this.loading = true;
+      this.$emit("busy", true);
       this.error = "";
       try {
         const response = await http.post("/oc/full_create", {
           user_id: this.userId,
-          name: this.ocName,
+          name: this.ocName.trim(),
+          create_only: this.embedded,
           gender: this.ocGender,
           description: this.ocDescription
         });
@@ -160,8 +168,11 @@ export default {
         }
       } catch (error) {
         this.error = error.message || String(error);
+        if(this.embedded && this.generatedOC.name) this.error = "OC saved. Portrait upload failed. " + this.error;
       } finally {
         this.loading = false;
+        this.$emit("busy", false);
+        if(this.embedded && this.generatedOC.name) this.$emit("created", this.generatedOC, this.error);
       }
     }
   }
@@ -477,4 +488,12 @@ button:disabled {
     transform: rotate(360deg);
   }
 }
+.embedded { min-height:0; background:transparent; }
+.embedded .page-grid { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); padding:0; gap:14px; }
+.embedded .form-card, .embedded .preview-card { box-shadow:none; min-width:0; padding:16px; }
+.embedded .image-slot { height:150px; min-height:100px; }
+.embedded h1 { font-size:18px; }
+.embedded input,.embedded select,.embedded textarea { box-sizing:border-box; }
+.embedded textarea { min-height:90px; height:110px; }
+@media(max-width:670px){.embedded .page-grid { grid-template-columns:minmax(0,1fr); }}
 </style>

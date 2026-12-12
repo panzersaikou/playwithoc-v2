@@ -19,8 +19,8 @@ def location_catalog(episode_dir):
     entries = [*entries, *({'id': stable_id('l_', n), 'name': n} for n in names if known_name(n))]
     for path in sorted((episode_dir / 'subepisodes').glob('*/init/director.json')):
         meta = read_json(path, {})
-        loc = meta.get('scene_location', {})
-        if loc.get('status') == 'confirmed':
+        loc = meta.get('scene_location') or {}
+        if loc.get('status') in ('confirmed', 'proposed'):
             entries.append(loc)
         contract = meta.get('graph_contract') or {}
         # Earlier exports copied the entire graph catalog into every beat.

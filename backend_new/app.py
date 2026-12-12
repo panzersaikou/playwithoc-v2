@@ -278,6 +278,12 @@ def full_create_oc():
         data = _payload()
         _require(data, "name", "gender", "description")
         user_id = data.get("user_id", "user123")
+        if data.get('create_only') is True:
+            _require_safe_parts(user_id, data['name'])
+            if len(data['name'].strip()) > 80 or any(ord(c) < 32 for c in data['name']):
+                raise ValueError('Please use a character name of up to 80 characters.')
+            if save_oc.oc_name_taken(data['name'].strip()):
+                return _fail('This OC name is already in use. Choose from your library or enter a new name.', 409)
         description = (
             f"Name: {data['name']}, Gender: {data['gender']}, "
             f"Description: {data['description']}"
@@ -453,6 +459,23 @@ def episode_add_character():
     return _handle(action)
 
 
+@app.post('/api/v1/beats/attributes')
+def beat_attributes():
+    from storygraph.llm import Model, ModelUnavailable
+    from storygraph.scenes import update_beat
+    from storygraph.store import ConflictError
+    def action():
+        data = _payload()
+        _require(data, 'saga_id', 'episode_id', 'beat_id', 'action', 'revision')
+        try:
+            return _ok(update_beat(SESS_ROOT, data, Model()))
+        except ConflictError as exc:
+            return _fail(str(exc), 409)
+        except ModelUnavailable as exc:
+            return _fail(str(exc), 503)
+    return _handle(action)
+
+
 @app.post('/api/v1/episodes/locations')
 def episode_add_location():
     def action():
@@ -542,9 +565,13 @@ def get_subepisode(saga_id, episode_id, subepisode_id):
                 ),
             })
         turn_items.sort(key=lambda item: item["turn"])
+        from storygraph.scenes import beat_view
+        from story_client.demo_workspace_service import _subepisode_story
+        brief = _read_json(base / "init" / "director.json", {})
         return _ok({
             "subepisode_id": subepisode_id,
-            "brief": _read_json(base / "init" / "director.json", {}),
+            "brief": brief,
+            "attributes": beat_view(brief, _subepisode_story(base)),
             "memory": _read_json(base / "memory" / "global.json", {}),
             "turns": turn_items,
         })

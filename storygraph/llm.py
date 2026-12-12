@@ -10,6 +10,7 @@ from copy import deepcopy
 from .engine import materialize
 from .fixtures import information_story
 from .retrieval import POINT_PROMPT, model_attributes
+from .scenes import SCENE_PROMPT, clean_details
 from .model import EVENT_FIELDS, ValidationError, validate_story
 
 
@@ -121,7 +122,7 @@ class Model:
         response = self.call(self._contract() +
                 "Return {event, new_characters:[], new_locations:[]}. Reuse known entity IDs. "
                 "New entities use unique IDs. Include all fields shown in event_example. "
-                "Reuse broad primary settings. Keep incidental rooms in the prose. In event: " + POINT_PROMPT +
+                "Reuse broad primary settings. Keep incidental rooms in the prose. In event: " + POINT_PROMPT + SCENE_PROMPT +
                 "Use exactly event_id and order supplied. Your event text and graph must agree.",
                 {"instruction":instruction,"story":story,"current_state":materialize(story)["state"],
                  "event_id":eid,"order":order,"event_example":example})
@@ -134,6 +135,8 @@ class Model:
             if not isinstance(entities,list):
                 raise ValidationError("Generated entities must be lists")
             updated[key].extend(entities)
+        if 'scene_details' in response:
+            event['scene_details'] = response['scene_details']
         event['attributes'] = model_attributes(event.get('text'), event.pop('key_points', None))
         updated["events"].append(event)
         event['location_status'] = 'proposed'
@@ -191,11 +194,11 @@ class Model:
         """Add contracts to existing prose; never regenerate or replace that prose."""
         out = self.call(self._contract() +
                         'Annotate the EXISTING story, preserving every event ID, text, order and status. '
-                        'Return {events:[{id,requires,effects,references,important,importance_reason,location_id,key_points}], '
+                        'Return {events:[{id,requires,effects,references,important,importance_reason,location_id,key_points,scene_details}], '
                         'new_locations:[], initial_facts:[]}. Do not return rewritten prose. '
                         'Only use initial_facts explicitly established in the starting setup, never facts learned in later events. '
                         'Use the same fact keys for a fact across events. Only necessary causal prerequisites belong in requires. '
-                        + POINT_PROMPT +
+                        + POINT_PROMPT + "For each event: " + SCENE_PROMPT +
                         'Reuse existing character and location IDs. Keep rooms and incidental places in prose. '
                         'Suggest a new primary location only if evidenced and no broader existing place fits. '
                         'Keep author-confirmed location_id values unchanged; report contradictions instead of silently changing them.', {'story': story})
@@ -215,6 +218,8 @@ class Model:
         indexed = {r['id']: r for r in rows}
         for event in updated['events']:
             row = indexed[event['id']]
+            if 'scene_details' in row:
+                event['scene_details'] = clean_details(event['text'], row.pop('scene_details'))
             if 'key_points' in row:
                 attrs = model_attributes(event['text'], row.pop('key_points'))
                 if attrs:

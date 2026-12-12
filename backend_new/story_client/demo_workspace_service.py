@@ -141,6 +141,7 @@ def _episode_at_beat(saga_id, episode_id, beat_id):
 
 
 def _episode_beats(saga_id: str, episode_id: str) -> List[Dict]:
+    from storygraph.scenes import clean_details, current_place
     ep_base = _episode_base(saga_id, episode_id)
     beats = []
     for index, sub_id in enumerate(_list_dirs(ep_base / "subepisodes"), start=1):
@@ -179,7 +180,8 @@ def _episode_beats(saga_id: str, episode_id: str) -> List[Dict]:
             "branch_step": brief.get("branch_step", 0),
             "created_at": brief.get("created_at", ""),
             "status": brief.get("status", "draft"),
-            "scene_location": brief.get("scene_location") or {},
+            "scene_location": current_place(brief, story),
+            "scene_details": clean_details(story, brief.get("scene_details")),
             "graph_contract": brief.get("graph_contract", {}) if brief.get("graph_text_hash") == hashlib.sha256(story.encode()).hexdigest() else {},
         })
     return sorted(beats, key=lambda beat: (beat.get("created_at", ""), beat.get("subepisode_id", "")))
@@ -539,6 +541,7 @@ def _generate_beat_payload(
     lineage: Optional[Dict] = None,
 ) -> Dict:
     from storygraph.retrieval import POINT_PROMPT, model_attributes
+    from storygraph.scenes import SCENE_PROMPT
     fallback_story = _story_from_instruction(instruction, characters, beat_index)
     fallback = {
         "title": _summary(instruction, 48) or "Story Beat",
@@ -552,7 +555,7 @@ def _generate_beat_payload(
     }
     system = (
         "You are the story engine for a revision-aware OC narrative workspace. "
-        "Return STRICT JSON only with keys: title, summary, story, commitments, character_state_delta, graph_contract. "
+        "Return STRICT JSON only with keys: title, summary, story, commitments, character_state_delta, graph_contract, scene_details. " + SCENE_PROMPT +
         "graph_contract is {key_points:[], location_id, new_locations:[], requires:[], effects:[], references:[], important:false, importance_reason:''}. "
         "Inside graph_contract: " + POINT_PROMPT +
         "Use graph_context stable character/location/event IDs. Facts are {scope,key,value}; scope is 'world' or a character ID. "
@@ -577,7 +580,8 @@ def _generate_beat_payload(
         "Reuse graph_context.locations IDs. Prefer one broad primary location across connected beats. "
         "Keep rooms and incidental spots in the prose. Only add a location when a distinct setting matters. "
         "Respect previous_events[].scene_location when confirmed. Leave new_locations empty when reusing a place. "
-        "If the setting is genuinely unspecified, leave location_id empty rather than inventing a place. "
+        "When no place is specified by the author, choose a natural setting and establish it in the prose. "
+        "Match graph_contract.location_id to scene_details.location. Use new_locations [{id,name}] for a new place. "
         "Non-focal OCs in the episode context are background only; do not mention or update them unless "
         "the author instruction or previous accepted beats explicitly bring them into this beat. "
         "Every focal character must either act, speak, notice something, or have a visible relationship-state shift. "
@@ -781,12 +785,13 @@ def initialize_sub_episode(
     episode = _load_episode(saga_id, parent_episode_id)
     context_beats = _context_beats_for_new_beat(previous_beats, lineage, is_branch)
     from storygraph.cast import episode_for_path, validate_focal_characters
-    from storygraph.locations import select_location, generated_location
+    from storygraph.locations import select_location
+    from storygraph.scenes import beat_view, scene_fields
     episode = episode_for_path(episode, context_beats, lineage['branch_id'])
     validate_focal_characters(episode, selected_characters)
     episode['confirmed_scene_location'] = select_location(episode['locations'], location_id, location_confirmed)
     generated = _generate_beat_payload(description, selected_characters, beat_index, episode, context_beats, lineage)
-    scene_location = generated_location(generated, episode, subepisode_id)
+    scene = scene_fields(generated, episode, subepisode_id)
     previously_seen = {name for beat in context_beats for name in beat.get('characters', [])}
     introduced = [p['name'] for p in episode.get('cast_additions', [])
                   if p['name'] in selected_characters and p['name'] not in previously_seen]
@@ -829,7 +834,7 @@ def initialize_sub_episode(
         "llm_error": generated.get("llm_error", ""),
         "status": "draft",
         "graph_contract": generated.get("graph_contract", {}),
-        "scene_location": scene_location,
+        **scene,
         "introduced_characters": introduced,
         "graph_text_hash": hashlib.sha256(story.encode()).hexdigest() if generated.get("graph_contract") else "",
         "created_at": _now(),
@@ -871,7 +876,8 @@ def initialize_sub_episode(
         "character_state_snapshot": state_snapshot,
         "collected_info": collected_info,
         "llm_used": generated.get("llm_used", False),
-        "scene_location": scene_location,
+        **scene,
+        "attributes": beat_view(brief, story),
         "llm_error": generated.get("llm_error", ""),
     }
 
@@ -910,8 +916,8 @@ def run_sub_constrained_turn(
     validate_focal_characters(episode, actors)
     episode['confirmed_scene_location'] = brief.get('scene_location') if brief.get('scene_location', {}).get('status') == 'confirmed' else None
     generated = _generate_beat_payload(instruction, actors, beat_index, episode, context_beats, lineage)
-    from storygraph.locations import generated_location
-    scene_location = generated_location(generated, episode, subepisode_id)
+    from storygraph.scenes import scene_fields
+    scene = scene_fields(generated, episode, subepisode_id)
     story = generated["story"]
     turn = {
         "turn": turn_index,
@@ -940,7 +946,7 @@ def run_sub_constrained_turn(
     brief["character_state_delta"] = generated.get("character_state_delta", {})
     # A turn is not the accepted beat until finalize. Keep the contract beside that turn.
     _write_json(turn_dir / 'graph.json', {'graph_contract': generated.get('graph_contract', {}),
-                                        'scene_location': scene_location,
+                                        **scene,
                                         'graph_text_hash': hashlib.sha256(story.encode()).hexdigest()})
     brief["character_state_snapshot"] = _state_snapshot_from_delta(
         episode,
@@ -1227,6 +1233,7 @@ def _subepisode_story(sub_base: Path) -> str:
 
 
 def build_story_timeline(saga_id: str, episode_id: str = "") -> Dict:
+    from storygraph.scenes import beat_view, current_place
     episodes_root = _saga_base(saga_id) / "episodes"
     episode_ids = [episode_id] if episode_id else _list_dirs(episodes_root)
     nodes = []
@@ -1289,7 +1296,8 @@ def build_story_timeline(saga_id: str, episode_id: str = "") -> Dict:
                 "accepted_revision": brief.get("accepted_revision") or (accepted_marker if isinstance(accepted_marker, dict) else {}),
                 "status": status,
                 "participants": brief.get("characters", []),
-                "scene_location": brief.get('scene_location', {}),
+                "scene_location": current_place(brief, story),
+                "attributes": beat_view(brief, story),
                 "character_state_delta": brief.get("character_state_delta", {}),
                 "character_state_snapshot": brief.get("character_state_snapshot") or brief.get("character_state_delta", {}),
                 "collected_info": brief.get("collected_info", {}),
@@ -1526,6 +1534,7 @@ def rewrite_story(
         "The character interaction turns more guarded, and the relationship state becomes visible through what is said, "
         "what is withheld, and which detail is treated as evidence rather than comfort."
     ).strip()
+    from storygraph.scenes import SCENE_PROMPT, clean_details
     generation = _call_llm_json(
         "You rewrite one selected story beat in a revision-aware OC narrative workspace. "
         "Return STRICT JSON only with keys: title, story, change_notes, character_state_delta. "
@@ -1537,7 +1546,7 @@ def rewrite_story(
         "Use concrete sensory detail, specific objects, and dialogue when another character is present. "
         "character_state_delta must be an object keyed by focal character name; values may include "
         "goal, emotion, location, relationship, knowledge, attitude, or intent. "
-        "Do not rewrite unrelated later beats inside the story field.",
+        "Do not rewrite unrelated later beats inside the story field." + SCENE_PROMPT,
         json.dumps({
             "revision_instruction": instruction,
             "target_beat": target,
@@ -1562,6 +1571,7 @@ def rewrite_story(
     payload = {
         "title": generation.get("title", "Candidate Revision"),
         "story": candidate,
+        "scene_details": clean_details(candidate, generation.get("scene_details")),
         "instruction": instruction,
         "change_notes": generation.get("change_notes", "Direct target updated; dependent later beats require review before commit."),
         "dependency_analysis": scope,
@@ -1602,6 +1612,7 @@ def _propagate_revision_to_beat(
         "After the earlier revision, the same event is reinterpreted through the updated relationship state. "
         "The scene keeps its original concrete outcome, but the characters now act with the new suspicion, caution, or withheld knowledge established upstream."
     ).strip()
+    from storygraph.scenes import SCENE_PROMPT
     generation = _call_llm_json(
         "You update a downstream story beat after an earlier accepted revision in a revision-aware OC narrative workspace. "
         "Return STRICT JSON only with keys: title, story, change_notes, character_state_delta. "
@@ -1610,7 +1621,7 @@ def _propagate_revision_to_beat(
         "Make the effect of the upstream revision visible through character behavior, withheld information, trust, suspicion, goals, or interpretation. "
         "Write the result as an actual scene, not as analysis, summary, or workflow description. "
         "Use concrete sensory detail, specific objects, and dialogue when another character is present. "
-        "Do not mention author intent, prompt, instruction, system, workspace, JSON, or beat mechanics.",
+        "Do not mention author intent, prompt, instruction, system, workspace, JSON, or beat mechanics." + SCENE_PROMPT,
         json.dumps({
             "accepted_upstream_revision": {
                 "instruction": source_candidate.get("instruction", ""),
@@ -1646,6 +1657,7 @@ def _propagate_revision_to_beat(
         delta = {}
 
     _write_text(sub_base / "final" / "story.txt", story)
+    _save_revision_scene(brief, generation, story, episode)
     brief["status"] = "auto_revised"
     brief["auto_revised_at"] = _now()
     brief["auto_revision_source"] = source_candidate.get("instruction", "")
@@ -1675,6 +1687,14 @@ def _propagate_revision_to_beat(
     }
 
 
+def _save_revision_scene(brief, source, story, episode):
+    from storygraph.scenes import clean_details, suggested_place
+    brief['scene_details'] = clean_details(story, source.get('scene_details'))
+    brief.pop('scene_points', None)
+    if brief.get('scene_location', {}).get('status') != 'confirmed':
+        brief['scene_location'] = suggested_place(brief['scene_details'], episode.get('locations', [])) or {}
+
+
 def accept_revision(
     saga_id: str,
     episode_id: str,
@@ -1691,6 +1711,8 @@ def accept_revision(
     _write_text(sub_base / "final" / "story.txt", story)
     brief = _read_json(sub_base / "init" / "director.json", {})
     brief["status"] = "accepted"
+    if candidate:
+        _save_revision_scene(brief, candidate, story, _load_episode(saga_id, episode_id))
     brief["accepted_revision_at"] = _now()
     if candidate.get("character_state_delta"):
         brief["character_state_delta"] = candidate.get("character_state_delta", {})
@@ -1843,6 +1865,7 @@ def create_branch_from_revision(
         if source["subepisode_id"] == subepisode_id:
             new_brief["title"] = _clean_beat_title(candidate.get("title") or new_brief.get("title") or "Branch Revision")
             new_brief["summary"] = _summary(new_story)
+            _save_revision_scene(new_brief, candidate, new_story, _load_episode(saga_id, episode_id))
             new_brief["character_state_delta"] = candidate.get("character_state_delta", {})
             new_brief["character_state_snapshot"] = _state_snapshot_from_delta(
                 _load_episode(saga_id, episode_id),

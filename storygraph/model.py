@@ -9,6 +9,7 @@ DEFAULT_WEIGHTS = {
     "references": 0.85,
     "shared_character": 0.20,
     "shared_location": 0.10,
+    "shared_prop": 0.45,
     "review_threshold": 0.35,
     "decay": 0.85,
 }

@@ -81,6 +81,7 @@ def _lineage(rows, branch, seen=None):
 def convert(episode_dir, branch_id='main'):
     from .cast import additions_at, available_additions
     from .locations import known_name, location_catalog
+    from .scenes import clean_details, current_place
     episode = Path(episode_dir).resolve()
     setup = read_json(episode / 'init/director.json', {})
     world = read_json(episode / 'init/world.json', {})
@@ -111,7 +112,8 @@ def convert(episode_dir, branch_id='main'):
                   stable_id('l_', default_place), text)
         e['summary'] = meta.get('summary') or text[:180]
         e['source_beat_id'] = old_id
-        scene = meta.get('scene_location') or {}
+        scene = current_place(meta, text)
+        e['scene_details'] = clean_details(text, meta.get('scene_details'))
         if scene.get('status') in ('confirmed', 'proposed') and known_name(scene.get('name')):
             locations[scene['id']] = {'id': scene['id'], 'name': scene['name']}
             e['location_id'] = scene['id']
@@ -142,6 +144,8 @@ def convert(episode_dir, branch_id='main'):
                 e['location_status'] = 'proposed' if known_name(locations[e['location_id']]['name']) else 'unknown'
         else:
             pending.append(e['id'])
+        if (meta.get('scene_details') or {}).get('text_hash') == text_hash(text):
+            e['attributes'] = model_attributes(text, meta.get('scene_points')) or e.get('attributes')
         if meta.get('introduced_characters'):
             e['important'] = True
             e['importance_reason'] = 'Main-character introduction: ' + ', '.join(meta['introduced_characters'])
@@ -195,6 +199,7 @@ def generation_context(episode, previous_beats, lineage=None, root=None):
             'previous_events': [{'id': stable_id('e_', b['subepisode_id']),
                                  'story': b.get('final_story') or b.get('draft_story') or '',
                                  'scene_location': b.get('scene_location') or {},
+                                 'scene_details': b.get('scene_details') or {},
                                  'contract': b.get('graph_contract') or {}}
                                 for b in previous_beats if b.get('status') != 'cancelled']}
 
@@ -215,10 +220,18 @@ class LegacyBridge:
                            'title': setup.get('episode_title') or ep.name, 'branches': branches})
         return result
 
-    def import_episode(self, saga_id, episode_id, branch_id='main'):
+    def import_episode(self, saga_id, episode_id, branch_id='main', reuse_id=None):
         path = safe_episode(self.root, saga_id, episode_id)
         story = convert(path, branch_id)
         story['provenance']['saga_id'] = saga_id
+        if isinstance(reuse_id, str) and reuse_id:
+            try:
+                existing = self.store.get(reuse_id)
+            except KeyError:
+                pass
+            else:
+                if existing['story'] == story:
+                    return existing
         return self.store.create(story)
 
     def sync_locations(self, pid, version, story, place, metadata):
@@ -323,7 +336,8 @@ class LegacyBridge:
                     place = next(p for p in story['locations'] if p['id'] == e['location_id'])
                     meta['scene_location'] = {'id': place['id'], 'name': place['name'],
                                               'status': e['location_status']}
-                    meta.update(title=e['title'], summary=e['summary'],
+                    meta.pop('scene_points', None)
+                    meta.update(title=e['title'], summary=e['summary'], scene_details=e.get('scene_details', {}),
                                 characters=[names[c] for c in e['participants']],
                                 status='cancelled' if e['status'] == 'cancelled' else 'accepted',
                                 graph_contract={**{k: deepcopy(e[k]) for k in CONTRACT_FIELDS},

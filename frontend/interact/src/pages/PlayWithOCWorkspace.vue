@@ -30,9 +30,13 @@
             <div class="panel-title">👥 Character Workspace</div>
             <div class="panel-caption">Persistent & evolving representations</div>
           </div>
-          <button class="mini-add" @click="showSetup = !showSetup">{{ showSetup ? "−" : "+" }}</button>
+          <button class="mini-add" title="Workspace setup" aria-label="Workspace setup" @click="showSetup = !showSetup">{{ showSetup ? "−" : demoMode ? "+" : "⚙" }}</button>
         </div>
 
+        <div v-if="!demoMode" class="oc-create-row">
+          <button class="primary-btn" :disabled="loading || !userId.trim()" @click="castOpen=true">＋ Add OC</button>
+          <span>{{selectedEpisodeId ? 'Add to this path' : 'Create or choose'}}</span>
+        </div>
         <div class="setup-block" v-if="showSetup">
           <template v-if="demoMode">
             <div class="setup-kicker">Workspace Setup</div>
@@ -153,11 +157,11 @@
               </div>
             </div>
             <div class="field-hint" v-if="libraryOCs.length">
-              Only checked OCs are sent into Initialize Episode and later available as focal characters.
+              Choose OCs for a new episode here. Use Add OC to bring someone into an open story.
             </div>
 
             <div class="setup-actions">
-              <button class="secondary-btn" @click="$router.push('/create')">
+              <button class="secondary-btn" @click="castOpen=true">
                 Create OC
               </button>
               <button class="secondary-btn" @click="$router.push('/create-world')">
@@ -206,7 +210,7 @@
           </div>
           <div class="character-list">
             <article
-              v-for="oc in ocs"
+              v-for="oc in visibleOCs"
               :key="oc.name"
               class="character-card"
               :class="{ active: isCharacterActive(oc) }"
@@ -318,16 +322,15 @@
                   Checked characters are passed to this operation. Unchecked OCs stay in the episode library but should not drive this beat.
                 </div>
                 <div v-if="!demoMode && !selectedEpisodeId" class="field-hint">
-                  Initialize or open an episode to add characters and confirm the setting for the first beat.
+                  Use Add OC on the left. AI will choose a setting for the opening beat.
                 </div>
               </div>
 
               <StorySetupTools v-if="!demoMode && selectedEpisodeId && ['Generate', 'Continue', 'Branch'].includes(operation)"
                 :key="`${sagaId}:${selectedEpisodeId}:${activeBranchId}`"
-                :saga-id="sagaId" :episode-id="selectedEpisodeId" :user-id="userId" :branch-id="activeBranchId"
-                :beats="visibleBeatNodes" :character-names="focalCharacterNames" :library-o-cs="libraryOCs"
-                :locations="timeline.locations || []" :location-choice="locationChoice" :disabled="loading" :allow-character="operation !== 'Branch'"
-                @character-added="onCharacterAdded" @location-added="onLocationAdded" @location-change="locationChoice = $event" />
+                :saga-id="sagaId" :episode-id="selectedEpisodeId"
+                :locations="timeline.locations || []" :location-choice="locationChoice" :disabled="loading"
+                @location-added="onLocationAdded" @location-change="locationChoice = $event" />
 
               <div class="field" v-if="operation === 'Revise' || operation === 'Branch'">
                 <label>Target Beat</label>
@@ -640,6 +643,13 @@
                 <div class="participant-row" v-if="node.participants">
                   <span v-for="name in node.participants" :key="name">{{ name }}</span>
                 </div>
+                <div v-if="!demoMode && node.attributes" class="beat-facts">
+                  <span>{{node.attributes.location?.name || 'Place unknown'}}</span>
+                  <span>{{node.attributes.time?.label || 'Time unknown'}}</span>
+                  <span v-if="node.attributes.props.length">{{node.attributes.props.length}} {{node.attributes.props.length===1?'prop':'props'}}</span>
+                </div>
+                <BeatInspector v-if="!demoMode && selectedNodeId===node.id && node.type==='beat'"
+                  :key="node.id" :beat="node" :branch-id="activeBranchId" :disabled="loading" @updated="onBeatAttributes" />
                 <div class="dependency-note" v-if="node.dependency">
                   {{ node.dependency }}
                 </div>
@@ -700,6 +710,11 @@
         <span>{{ loadingDetail }}</span>
       </div>
     </div>
+
+    <CastDialog v-if="castOpen && !demoMode" :user-id="userId" :saga-id="sagaId" :episode-id="selectedEpisodeId"
+      :branch-id="activeBranchId" :beats="visibleBeatNodes" :names="focalCharacterNames" :library="libraryOCs"
+      :taken="selectedEpisodeId ? (timeline.episode_profiles || []).map(p=>p.name) : selectedOCNames"
+      @saved="onOCSaved" @added="onCharacterAdded" @close="castOpen=false" />
 
     <div v-if="selectedOCDetail" class="oc-modal-backdrop" @click.self="selectedOCDetail = null">
       <article class="oc-modal">
@@ -824,6 +839,8 @@
 </template>
 
 <script>
+import CastDialog from '@/components/CastDialog.vue';
+import BeatInspector from '@/components/BeatInspector.vue';
 import StorySetupTools from '@/components/StorySetupTools.vue';
 import { baseURL } from "../api/http";
 import {
@@ -1101,7 +1118,7 @@ By the time Viktor watched her leave through the rain, Alice had already decided
 
 export default {
   name: "PlayWithOCWorkspace",
-  components: { StorySetupTools },
+  components: { StorySetupTools, CastDialog, BeatInspector },
   props: {
     initialDemoMode: {
       type: Boolean,
@@ -1112,6 +1129,7 @@ export default {
     return {
       demoMode: this.initialDemoMode,
       showSetup: false,
+      castOpen: false,
       demoInitialized: false,
       demoLibraryOCs: DEMO_OCS,
       demoBeats: [],
@@ -1248,6 +1266,10 @@ export default {
     timelineItems() {
       if (this.beatNodes.length) return this.visibleBeatNodes;
       return this.timeline.nodes;
+    },
+    visibleOCs(){
+      if(this.demoMode || !this.timeline.available_cast_by_branch?.[this.activeBranchId])return this.ocs;
+      return this.ocs.filter(oc=>this.focalCharacterNames.includes(oc.name));
     },
     focalCharacterNames() {
       const available = this.timeline.available_cast_by_branch?.[this.activeBranchId];
@@ -1509,9 +1531,9 @@ export default {
         }
         return Boolean(this.intentText.trim());
       }
-      if (this.operation === "Branch") return this.canBranch && !this.loading && this.locationChoice.id && this.locationChoice.confirmed;
+      if (this.operation === "Branch") return this.canBranch && !this.loading && (!this.locationChoice.id || this.locationChoice.confirmed);
       if (this.operation === "Revise") return this.canLoadScene && this.intentText.trim();
-      if (this.loading || !this.locationChoice.id || !this.locationChoice.confirmed) return false;
+      if (this.loading || (this.locationChoice.id && !this.locationChoice.confirmed)) return false;
       if (this.operation === "Continue") return this.canLoadScene && this.intentText.trim();
       return this.canGenerateBeat;
     },
@@ -1652,18 +1674,49 @@ export default {
     }
   },
   methods: {
+    onBeatAttributes(id, attrs){
+      const node=this.beatNodes.find(b=>b.id===id);
+      if(!node)return;
+      node.attributes=attrs;
+      node.scene_location=attrs.location||{};
+      if(attrs.location && !(this.timeline.locations||[]).some(p=>p.id===attrs.location.id)){
+        this.timeline.locations=[...(this.timeline.locations||[]),attrs.location];
+      }
+    },
+    onOCSaved(profile){
+      this.libraryOCs=[...this.libraryOCs.filter(oc=>oc.name!==profile.name), {...profile,base_profile:{...profile}}];
+    },
     async onCharacterAdded(profile) {
-      await this.loadTimeline(this.selectedEpisodeId, { preserveCandidate: true });
+      this.castOpen=false;
+      if(this.selectedEpisodeId) await this.loadTimeline(this.selectedEpisodeId, { preserveCandidate: true });
+      else {
+        this.selectedOCNames=[...new Set([...this.selectedOCNames, profile.name])];
+        this.syncSelectedOCs();
+      }
       this.selectedActors = [...new Set([...this.selectedActors, profile.name])];
     },
     onLocationAdded(place) {
       this.timeline.locations = [...(this.timeline.locations || []).filter(p => p.id !== place.id), place];
       this.locationChoice = { id: place.id, confirmed: false };
     },
-    openEventGraph() {
-      const params = new URLSearchParams({ saga_id: this.sagaId, episode_id: this.selectedEpisodeId,
-        branch_id: this.activeBranchId || 'main' });
-      window.open(`${baseURL}/graph/?${params}`, '_blank', 'noopener');
+    async openEventGraph() {
+      const tab=window.open('about:blank','_blank');
+      if(tab)tab.opener=null;
+      const beatId=this.selectedNode?.beat_id||'';
+      const context={saga_id:this.sagaId,episode_id:this.selectedEpisodeId,branch_id:this.activeBranchId||'main'};
+      try{
+        const config=await (await fetch(baseURL+'/api/config')).json();
+        const key='playwithoc-graph:'+JSON.stringify(context);
+        const res=await fetch(baseURL+'/api/legacy/import',{method:'POST',
+          headers:{'Content-Type':'application/json','X-Workspace-Token':config.token},
+          body:JSON.stringify({...context,reuse_id:localStorage.getItem(key)})});
+        const project=await res.json();
+        if(!res.ok)throw Error(project.error||'Failed to load the story graph.');
+        localStorage.setItem(key,project.id);
+        const url=baseURL+'/graph/?'+new URLSearchParams({...context,project:project.id,beat_id:beatId});
+        if(tab) tab.location.replace(url);
+        else window.location.assign(url);
+      }catch(error){if(tab)tab.close();this.error=error.message;}
     },
     beatLabelFor(beatId) {
       const beat = this.beatNodes.find((item) => item.beat_id === beatId || item.subepisode_id === beatId || item.ref?.subepisode_id === beatId);
@@ -2073,11 +2126,18 @@ export default {
         return;
       }
       await this.request(async () => {
-        const [ocRes, worldRes, sagaRes] = await Promise.all([
+        const [ocResult, worldResult, sagaResult] = await Promise.allSettled([
           queryOCs(this.userId),
           queryWorlds(this.userId),
           listSagas()
         ]);
+        if(sagaResult.status==='rejected')throw sagaResult.reason;
+        const sagaRes=sagaResult.value;
+        const ocRes=ocResult.value||{data:{data:this.libraryOCs}};
+        const worldRes=worldResult.value||{data:{data:this.worlds}};
+        if(ocResult.status==='rejected'||worldResult.status==='rejected'){
+          this.error='OC or world library unavailable. Check the Neo4j connection. Saved episodes can still be opened.';
+        }
         this.libraryOCs = (ocRes.data.oc_list || ocRes.data.data || []).map((oc) => ({
           ...oc,
           base_profile: { ...oc }
@@ -2087,7 +2147,7 @@ export default {
         if (this.selectedWorldName && !this.worlds.some((world) => world.name === this.selectedWorldName)) {
           this.selectedWorldName = "";
         }
-        this.selectedOCNames = this.selectedOCNames.filter((name) => this.libraryOCs.some((oc) => oc.name === name));
+        if(!this.selectedEpisodeId && ocResult.status==="fulfilled")this.selectedOCNames = this.selectedOCNames.filter((name) => this.libraryOCs.some((oc) => oc.name === name));
         this.syncSelectedOCs();
         if (this.sagaId) {
           await this.loadEpisodes(false);
@@ -2440,7 +2500,7 @@ export default {
         });
         this.rewriteResult = null;
         await this.loadTimeline();
-        this.locationChoice = { ...this.locationChoice, confirmed: false };
+        this.locationChoice = { id: '', confirmed: false };
         const node = this.beatNodes.find((item) => item.ref?.subepisode_id === subepisodeId);
         if (node) this.selectNode(node);
         this.rewriteResult = null;
@@ -2478,7 +2538,7 @@ export default {
           this.activeBranchId = subRes.data.data.branch_id;
         }
         await this.loadTimeline();
-        this.locationChoice = { ...this.locationChoice, confirmed: false };
+        this.locationChoice = { id: '', confirmed: false };
         const node = this.beatNodes.find((item) => item.ref?.subepisode_id === subepisodeId);
         if (node) this.selectNode(node);
       });
@@ -2529,7 +2589,7 @@ export default {
         localStorage.setItem("subepisode_id", data.subepisode_id);
         await this.loadTimeline();
         this.activeBranchId = data.branch_id || 'main';
-        this.locationChoice = { ...this.locationChoice, confirmed: false };
+        this.locationChoice = { id: '', confirmed: false };
         const node = this.beatNodes.find((item) => item.ref.subepisode_id === data.subepisode_id);
         if (node) this.selectNode(node);
         this.rewriteResult = null;
@@ -5223,4 +5283,8 @@ input, textarea, select {
 .state-delta-row:first-of-type {
   border-top: 0;
 }
+.oc-create-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);font-size:11px;color:#767389}
+.oc-create-row .primary-btn{font-size:13px;padding:8px 12px}
+.beat-facts{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;color:#595272;font-size:11px}
+.beat-facts span{border:1px solid #dedbeb;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere;background:#fff}
 </style>

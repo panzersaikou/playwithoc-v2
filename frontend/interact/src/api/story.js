@@ -1,4 +1,4 @@
-import http from "./http";
+import http, { baseURL } from "./http";
 
 // 基础查询
 export const queryWorlds = (user_id) =>
@@ -17,7 +17,7 @@ export const ocAssetUrl = (path) => {
   if (!path) return "";
   if (/^https?:\/\//.test(path) || path.startsWith("/demo-images/")) return path;
   const clean = String(path).replace(/^\/+/, "");
-  return `${process.env.VUE_APP_API_BASE_URL || "http://127.0.0.1:5001"}/assets/${clean}`;
+  return `${baseURL}/assets/${clean}`;
 };
 
 export const uploadOCImage = async ({ user_id, oc_name, image }) => {
@@ -26,7 +26,7 @@ export const uploadOCImage = async ({ user_id, oc_name, image }) => {
   form.append("oc_name", oc_name);
   form.append("image", image);
 
-  const response = await fetch(`${process.env.VUE_APP_API_BASE_URL || "http://127.0.0.1:5001"}/oc/upload_image`, {
+  const response = await fetch(`${baseURL}/oc/upload_image`, {
     method: "POST",
     body: form
   });
@@ -42,6 +42,7 @@ export const initEpisode = (payload) =>
   http.post("/episode/init", payload); // {user_id,saga_id,episode_title,world_name,oc_names,outline}
 
 export const addEpisodeCharacter = (payload) => http.post('/api/v1/episodes/characters', payload);
+export const updateBeatAttributes = (payload) => http.post('/api/v1/beats/attributes', payload);
 export const addEpisodeLocation = (payload) => http.post('/api/v1/episodes/locations', payload);
 
 // 2) Subepisode 初始化

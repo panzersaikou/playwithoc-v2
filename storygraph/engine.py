@@ -73,10 +73,13 @@ def build_graph(story, weights=None, state=None):
     from .locations import known_name
     known_places = {p['id'] for p in story['locations'] if known_name(p['name']) and not p.get('unknown')}
     # Keep placeholder IDs in the editable snapshot for old data compatibility.
-    # Only a confirmed primary setting is a graph entity on this path.
+    # Suggested primary places are visible, but only confirmed ones propagate.
     confirmed = {e['id'] for e in story['events'] if e['location_id'] in known_places
                  and e.get('location_status', 'confirmed') == 'confirmed'}
-    settings = {e['location_id'] for e in story['events'] if e['id'] in confirmed}
+    visible = confirmed | {e['id'] for e in story['events'] if e['location_id'] in known_places
+                           and e.get('location_status') == 'proposed'}
+    settings = {e['location_id'] for e in story['events'] if e['id'] in visible}
+    prop_nodes, appearances = {}, {}
     state = state or materialize(story)
     nodes, edges = [], []
     for kind in ("characters", "locations"):
@@ -92,13 +95,21 @@ def build_graph(story, weights=None, state=None):
                       "important": e["important"], "locked": e["locked"], "status": e["status"]})
         for p in e["participants"]:
             edges.append({"source": p, "target": e["id"], "type": "participates", "weight": 0})
-        if e["id"] in confirmed:
+        appearances[e['id']] = set()
+        for prop in e.get('attributes', {}).get('props', []) if e['status'] == 'active' else []:
+            pid = prop['id']
+            prop_nodes.setdefault(pid, {'id': pid, 'label': prop['name'], 'type': 'prop'})
+            appearances[e['id']].add(pid)
+            edges.append({'source': pid, 'target': e['id'], 'type': 'appears_in',
+                          'weight': 0, 'detail': prop['detail'], 'evidence': prop['evidence']})
+        if e["id"] in visible:
             edges.append({"source": e["location_id"], "target": e["id"], "type": "located_at", "weight": 0,
-                          "confirmation": "confirmed"})
+                          "confirmation": "confirmed" if e["id"] in confirmed else "proposed"})
         for ref in e["references"]:
             edges.append({"source": ref["event_id"], "target": e["id"], "type": "references",
                           "weight": w["references"], "kind": ref["kind"], "fields": ref["fields"],
                           "required": ref["required"]})
+    nodes.extend(prop_nodes.values())
     for dep in state["dependencies"]:
         edges.append({**dep, "weight": w["depends_on"]})
     for a, b in combinations(story["events"], 2):
@@ -106,6 +117,11 @@ def build_graph(story, weights=None, state=None):
         if shared:
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_character",
                           "weight": w["shared_character"], "entities": shared})
+        items = sorted(appearances[a['id']] & appearances[b['id']])
+        if items:
+            edges.append({'source': a['id'], 'target': b['id'], 'type': 'shared_prop',
+                          'weight': w['shared_prop'], 'entities': items,
+                          'names': [prop_nodes[i]['label'] for i in items]})
         if a["location_id"] == b["location_id"] and a['id'] in confirmed and b['id'] in confirmed:
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_location",
                           "weight": w["shared_location"], "entities": [a["location_id"]]})
@@ -204,6 +220,7 @@ def analyze(story, target_id, patch, weights=None, mode="bidirectional"):
             if score > scores.get(dst, 0) + 1e-9:
                 scores[dst] = score
                 paths[dst] = paths[src] + [{"from": src, "to": dst, "type": edge["type"],
+                                           **({"names":edge["names"]} if "names" in edge else {}),
                                            "weight": edge["weight"], "reverse": edge.get("reverse", False)}]
                 heapq.heappush(pending, (-score, dst))
     impacts = []

@@ -208,3 +208,11 @@ def query_world(user_id="default_id"):
         raise Exception(f"查询世界观失败：{e}")
     finally:
         driver.close()
+
+
+def oc_name_taken(name):
+    """The existing Neo4j schema identifies OC nodes by name across libraries."""
+    with GraphDatabase.driver(url, auth=(usr, psw)) as driver:
+        with driver.session(database=kg) as session:
+            return session.run("MATCH (c:OC) WHERE toLower(c.name) = toLower($name) RETURN 1 LIMIT 1",
+                               name=name).single() is not None

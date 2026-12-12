@@ -51,7 +51,7 @@ def _fact_text(event):
     return ' '.join(str(f['key']) + ' ' + str(f['value']) for f in facts)
 
 
-def _extract(event):
+def extract_passages(event):
     priority = set(tokens(event['title'] + ' ' + event['summary'] + ' ' + _fact_text(event)))
     def relevance(span):
         words = set(tokens(span))
@@ -82,6 +82,7 @@ def model_attributes(text, rows):
 
 def derive_attributes(story):
     """Recompute on read as well as write, including pre-v2.2 SQLite snapshots."""
+    from .scenes import clean_details
     people = {c['id']: c['name'] for c in story['characters']}
     places = {p['id']: p['name'] for p in story['locations']}
     for event in story['events']:
@@ -92,7 +93,7 @@ def derive_attributes(story):
                 saved.get('text_hash') == fingerprint):
             attrs = model_attributes(event['text'], saved.get('key_points'))
         if not attrs:
-            attrs = dict(source='local', text_hash=fingerprint, key_points=_extract(event))
+            attrs = dict(source='local', text_hash=fingerprint, key_points=extract_passages(event))
         names = [people[c] for c in event['participants']]
         points = attrs['key_points']
         counts = Counter(tokens(' '.join(p['point'] for p in points)))
@@ -104,6 +105,13 @@ def derive_attributes(story):
         labels = [k for p in points for k in p['keywords']]
         attrs.update(keywords=list(dict.fromkeys(labels + ranked))[:12], participants=names,
                      location=places[event['location_id']] if event['location_status'] == 'confirmed' else None)
+        details = clean_details(event['text'], event.get('scene_details'))
+        event['scene_details'] = details
+        proposal = places[event['location_id']] if event['location_status'] == 'proposed' else None
+        attrs.update(time=details['time'], props=details['props'], suggested_location=proposal)
+        loc = details.get('location')
+        if loc and loc['name'].casefold() == places[event['location_id']].casefold():
+            attrs['location_evidence'] = loc['evidence']
         event['attributes'] = attrs
 
 
@@ -112,6 +120,9 @@ def _terms(event):
     fields = [(event['text'], .65), (event['title'], 1.4), (_fact_text(event), 1.65),
               (' '.join(p['point'] for p in a['key_points']), 2.0),
               (' '.join(a['keywords']), 1.6 if a['source'] == 'model' else .6),
+              (' '.join(p['name'] for p in a['props']), 2.25),
+              (' '.join(p['detail'] for p in a['props']), .85),
+              ((a['time'] or {}).get('label', ''), 1.15),
               (' '.join(a['participants']), .45), (a['location'] or '', .55)]
     weights = Counter()
     for value, boost in fields:
@@ -126,7 +137,11 @@ def _evidence(event, overlap):
     best = max(passages(event['text']), key=score, default='')
     if score(best):
         return best
-    for p in event['attributes']['key_points']:
+    attrs = event['attributes']
+    for p in [*attrs['props'], attrs['time']]:
+        if p and score(' '.join([p.get('label', ''), p.get('name', ''), p.get('detail', '')])):
+            return p['evidence']
+    for p in attrs['key_points']:
         if score(' '.join([p['point'], *p['keywords']])):
             return p['evidence']
     return ''  # e.g. matched a confirmed location only, no supporting quote

@@ -72,9 +72,9 @@ def add_character(root, saga_id, episode_id, profile, entry_note, branch_id='mai
     linked_beat_id = text(linked_beat_id, 'Linked beat', 200)
     clean = {'name': name, 'role': 'Main character'}
     for key in ('personality', 'goal', 'ability', 'appearance', 'background'):
-        clean[key] = text(profile.get(key, ''), key)
+        clean[key] = text(profile.get(key) or '', key)
     for key in ('gender', 'age', 'description', 'backstory', 'image_path'):
-        if key in profile:
+        if profile.get(key) is not None:
             clean[key] = text(str(profile[key]) if isinstance(profile[key], (int, float)) else profile[key], key)
     with WORKSPACE_LOCK:
         base = safe_episode(root, saga_id, episode_id)

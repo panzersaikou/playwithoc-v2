@@ -122,7 +122,7 @@ def mount_graph(app, service, bridge):
     @app.post('/api/legacy/import')
     def legacy_import():
         d = request.get_json() or {}
-        return run(lambda: bridge.import_episode(d['saga_id'], d['episode_id'], d.get('branch_id', 'main')))
+        return run(lambda: bridge.import_episode(d['saga_id'], d['episode_id'], d.get('branch_id', 'main'), d.get('reuse_id')))
 
     @app.get('/api/projects')
     def graph_projects():

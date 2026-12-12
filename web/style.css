@@ -37,3 +37,5 @@
 #toolStatus:not(:empty){margin-top:12px;line-height:1.6;color:var(--green);font-size:12px}
 #toolStatus.error:not(:empty){color:var(--red)}
 @media(max-width:700px){.batch-grid{grid-template-columns:1fr;gap:12px}.find-form{order:3}.find-form input{flex-basis:100%}.story-tools{padding:12px}}
+
+.legend .prop-dot:before{background:#559c9c}.graph-prop{cursor:pointer}.graph-prop:hover rect,.graph-prop:focus rect{stroke:#166163;stroke-width:2px}
