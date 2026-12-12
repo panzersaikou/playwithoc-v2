@@ -115,16 +115,53 @@ class Service:
         return self.store.commit(pid, p['version'], updated, {'operation': 'annotate_existing_story',
                                  'text_verification': {'status': 'model_checked', 'model': self.model.model}})
 
+    def search(self, pid, data):
+        from .retrieval import search
+        p = self.store.get(pid)
+        if data.get('version') != p['version']:
+            raise ConflictError('Workspace changed; refresh before searching')
+        return {'version': p['version'], 'method': 'weighted_tfidf_cosine',
+                'results': search(p['story'], query=data.get('query', ''), event_id=data.get('event_id'),
+                                  limit=data.get('limit', 8))}
+
+    def enrich(self, pid, data):
+        from .retrieval import enrich_points
+        p = self.store.get(pid)
+        if data.get('version') != p['version']:
+            raise ConflictError('Workspace changed; refresh before extracting key points')
+        require(data.get('confirmed') is True, 'Confirm model extraction first')
+        updated, count = enrich_points(p['story'], self.model)
+        result = self.store.commit(pid, p['version'], updated, {'operation': 'extract_points', 'count': count})
+        return {'version': result['version'], 'count': count}
+
+    def assign_locations(self, pid, data, bridge=None):
+        from .locations import assign_batch
+        p = self.store.get(pid)
+        if data.get('version') != p['version']:
+            raise ConflictError('Workspace changed; refresh before assigning locations')
+        require(data.get('confirmed') is True, 'Review and confirm the selected beats first')
+        ids = data.get('event_ids')
+        story, place = assign_batch(p['story'], ids, data.get('name'))
+        metadata = {'operation': 'confirm_locations', 'location_id': place['id'], 'event_ids': ids}
+        require(type(data.get('sync_source', False)) is bool, 'Invalid source synchronization option')
+        if data.get('sync_source'):
+            require(bridge is not None, 'Open the integrated workspace to update original beats')
+            updated = bridge.sync_locations(pid, p['version'], story, place, metadata)
+        else:
+            updated = self.store.commit(pid, p['version'], story, metadata)
+        return {'version': updated['version'], 'location': place, 'count': len(ids),
+                'synced': bool(data.get('sync_source')), 'backup': updated['metadata'].get('backup')}
+
     def add_location(self, pid, data):
         from .legacy import stable_id
-        from .locations import known_name
+        from .locations import known_name, normalize
         p = self.store.get(pid)
         if p['version'] != data.get('version'):
             raise ConflictError('Workspace changed; refresh before adding a location')
         name = data.get('name', '')
         require(known_name(name) and len(name) <= 120, 'Enter a specific location name, up to 120 characters')
         name = ' '.join(name.split())
-        existing = next((loc for loc in p['story']['locations'] if loc['name'].casefold() == name.casefold()), None)
+        existing = next((loc for loc in p['story']['locations'] if not loc.get('unknown') and normalize(loc['name']) == normalize(name)), None)
         if existing:
             return {'location': existing, 'version': p['version']}
         loc = {'id': stable_id('l_', name), 'name': name}

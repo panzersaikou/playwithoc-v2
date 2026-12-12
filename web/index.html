@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PlayWithOC v2 · Event Graph Lab</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PlayWithOC v2.2 · Event Graph Lab</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header><div class="brand"><span class="logo">P<span>◌</span></span><div><strong>PlayWithOC <em>v2</em></strong><small>EVENT GRAPH LAB · 事件驱动的故事修订</small></div></div><div id="modelStatus" class="pill">正在连接</div></header>
+<header><div class="brand"><span class="logo">P<span>◌</span></span><div><strong>PlayWithOC <em>v2.2</em></strong><small>EVENT GRAPH LAB · 事件驱动的故事修订</small></div></div><div id="modelStatus" class="pill">正在连接</div></header>
 <main>
  <section class="intro"><div><div class="eyebrow">FROM DIALOGUE TO DEPENDENCY</div><h1>改一个事件，<span>看清它的回声。</span></h1><p>沿信息来源、关键事件引用和状态依赖，追踪真正需要改写的情节。</p></div><div class="actions"><button id="exportButton" class="quiet">导出故事 JSON</button><button id="branchButton" class="quiet">建立分支</button></div></section>
  <section class="toolbar"><label>实验案例<select id="scenarioSelect" aria-label="实验案例"></select></label><button id="loadScenario">载入案例</button><span class="divider"></span><label>工作区<select id="projectSelect" aria-label="工作区"></select></label><button id="openProject" class="quiet">打开</button><button id="newProject" class="quiet">新故事</button><button id="importButton" class="quiet">导入 JSON</button><input type="file" id="importFile" accept="application/json" hidden></section>
@@ -13,10 +13,47 @@
   <p id="legacyStatus" class="hint">先加载已有故事，再补建缺失的依赖图。应用前会检查原故事是否变化，并保存备份。</p>
  </section>
  <section class="workspace-title"><h2 id="storyTitle">选择一个实验案例</h2><span id="versionLabel"></span></section>
+ <section id="storyTools" class="panel story-tools">
+  <div class="tools-row">
+   <h2>故事要点</h2>
+   <form id="findForm" class="find-form">
+    <input type="search" id="findText" maxlength="500" aria-label="搜索故事要点" placeholder="输入线索、物件或地点，如 批次 07">
+    <button class="primary" id="findButton">搜索要点</button>
+    <button type="button" id="similarButton">找相似 Beat</button>
+   </form>
+   <button id="batchToggle" aria-controls="batchPanel" aria-expanded="false">批量补地点</button>
+  </div>
+  <details id="pointDetails"><summary id="pointSummary">选中一个事件查看要点</summary><div id="pointList"></div>
+   <div class="tools-row"><button id="extractPoints">用模型提炼旧 Beat 要点</button><span id="extractHint" class="hint"></span></div>
+  </details>
+  <section id="matches" hidden>
+   <div class="tools-row"><h3 id="matchHeading" role="status"></h3><button id="clearMatches" class="text-button">收起结果</button></div>
+   <p class="hint">在当前版本的有效事件中按加权 TF-IDF 余弦相似度排序。分数只表示词项重合程度，不会触发重写。</p>
+   <div id="matchList"></div>
+  </section>
+  <section id="batchPanel" hidden>
+   <div class="tools-row"><h3>为多条旧 Beat 确认同一个主地点</h3><span id="batchCount" class="counter"></span></div>
+   <p class="hint">例如把大厅和走廊都归到“王城”。看不准的先留空，已确认、已取消和继承锁定的事件不会被批量修改。</p>
+   <div class="batch-grid">
+    <div>
+     <div class="tools-row"><label class="check"><input id="batchAll" type="checkbox">全选待补项</label><span class="hint">展开正文核对场景</span></div>
+     <div id="batchRows"></div>
+    </div>
+    <div class="batch-settings">
+     <label>主地点<select id="batchPlace"></select></label>
+     <label id="batchNewLabel" hidden>新地点名称<input id="batchName" maxlength="120" placeholder="例如 王城"></label>
+     <label class="check" id="batchSyncLabel" hidden><input type="checkbox" id="batchSync">同时把所选地点写回原故事</label>
+     <p id="batchHint" class="hint"></p>
+     <button id="batchSave" class="primary wide">确认并保存地点</button>
+    </div>
+   </div>
+  </section>
+  <div id="toolStatus" role="status"></div>
+ </section>
  <div class="layout">
   <aside class="panel events-panel"><div class="panel-heading"><h2>事件时间线</h2><span id="eventCount" class="counter">0</span></div><div id="eventList" class="event-list"></div><div class="generate"><label for="generateInstruction">继续生成一个事件</label><textarea id="generateInstruction" rows="3" placeholder="例如：Mira 询问守卫，但仍不知道入口在哪里。"></textarea><button id="generateButton" class="primary">生成文本并建图</button><small>需要配置真实模型接口</small></div></aside>
   <section class="panel graph-panel"><div class="panel-heading"><h2>叙事图</h2><div class="actions"><label class="check"><input type="checkbox" id="showEntities" checked>人物 / 地点</label><label class="check"><input type="checkbox" id="graphAfter">修订图</label></div></div><div class="legend"><span class="event-dot">事件</span><span class="character-dot">人物</span><span class="location-dot">地点</span><span class="reference-dot">引用 / 依赖</span></div><div id="locationReview" class="location-review" aria-live="polite"></div><div id="graphWrap"><svg id="graph" viewBox="0 0 720 560" role="img" aria-label="故事事件依赖图"></svg></div><div class="key-events"><div class="eyebrow">KEY EVENTS · 关键事件索引</div><div id="keyEvents"></div></div><div class="weights"><div class="panel-heading"><h3>传播权重</h3><button id="resetWeights" class="text-button">恢复默认</button></div><div id="weightControls"></div><p>强制检查由依赖是否失效决定，权重不能屏蔽硬依赖。每条路径按权重乘积与衰减计算优先级。</p></div></section>
-  <aside class="panel editor-panel"><div class="panel-heading"><h2>修订事件</h2><span id="selectedId" class="counter">—</span></div><label>标题<input id="eventTitle" type="text"></label><label>地点<select id="eventLocation"></select></label><label class="check"><input id="locationConfirmed" type="checkbox">我已核对正文，确认此事件发生在该地点</label><p id="locationHint" class="hint"></p><details><summary>添加具体地点</summary><label>地点名称<input id="newLocationName" maxlength="120" placeholder="例如：灯笼旅店 · 二楼房间"></label><button id="addLocationButton" class="quiet">加入地点列表</button></details><label>正文<textarea id="eventText" rows="5"></textarea></label><div class="row"><label class="check"><input id="eventCancelled" type="checkbox">取消该事件</label><label class="check"><input id="eventImportant" type="checkbox">关键事件</label></div><details><summary>结构化契约 · 前提 / 状态 / 引用</summary><p class="hint">直接编辑文字不会自动猜测语义变化。请同步契约，或使用下方模型指令。</p><textarea id="contractEditor" rows="12" aria-label="结构化契约"></textarea></details><label>传播范围<select id="modeSelect"><option value="bidirectional">双向检查：前文引用 + 后续依赖</option><option value="forward">只改后续：保持前文</option></select></label><button id="analyzeButton" class="primary wide">分析改动范围</button><div class="model-editor"><label>用自然语言提出修改<textarea id="editInstruction" rows="2" placeholder="让 Alice 隐瞒入口，不再告诉 Viktor。"></textarea></label><button id="proposeButton" class="quiet wide">由模型同步修改正文和契约</button></div></aside>
+  <aside class="panel editor-panel"><div class="panel-heading"><h2>修订事件</h2><span id="selectedId" class="counter">—</span></div><label>标题<input id="eventTitle" type="text"></label><label>地点<select id="eventLocation"></select></label><label class="check"><input id="locationConfirmed" type="checkbox">我已核对正文，确认此事件发生在该地点</label><p id="locationHint" class="hint"></p><details><summary>添加具体地点</summary><label>地点名称<input id="newLocationName" maxlength="120" placeholder="例如：灯笼旅店"></label><button id="addLocationButton" class="quiet">加入地点列表</button></details><label>正文<textarea id="eventText" rows="5"></textarea></label><div class="row"><label class="check"><input id="eventCancelled" type="checkbox">取消该事件</label><label class="check"><input id="eventImportant" type="checkbox">关键事件</label></div><details><summary>结构化契约 · 前提 / 状态 / 引用</summary><p class="hint">直接编辑文字不会自动猜测语义变化。请同步契约，或使用下方模型指令。</p><textarea id="contractEditor" rows="12" aria-label="结构化契约"></textarea></details><label>传播范围<select id="modeSelect"><option value="bidirectional">双向检查：前文引用 + 后续依赖</option><option value="forward">只改后续：保持前文</option></select></label><button id="analyzeButton" class="primary wide">分析改动范围</button><div class="model-editor"><label>用自然语言提出修改<textarea id="editInstruction" rows="2" placeholder="让 Alice 隐瞒入口，不再告诉 Viktor。"></textarea></label><button id="proposeButton" class="quiet wide">由模型同步修改正文和契约</button></div></aside>
  </div>
  <section class="panel results"><div class="panel-heading"><div><h2>影响分析 · v1 与 v2</h2><p class="hint">v1 展示原实现的共同人物候选门槛；未调用 v1 的 LLM 分类器。</p></div><div class="actions"><button id="rewriteButton" class="quiet" disabled>模型重写并验证</button><button id="commitButton" class="primary" disabled>提交修订</button></div></div><div id="resultSummary" class="empty">选中事件并修改后，查看它为什么影响其他情节。</div><div class="table-scroll"><table><thead><tr><th>事件</th><th>Baseline 门槛</th><th>v2 判断</th><th>优先级</th><th>依据 / 路径</th></tr></thead><tbody id="impactRows"></tbody></table></div><div id="repairHints"></div><details id="manualRepair"><summary>手动修复受影响事件</summary><p class="hint">填写事件 ID 到补丁的映射。系统检查状态前提与锁定约束；手动文本仍需作者核对。</p><textarea id="repairEditor" rows="5" placeholder='{"e2":{"status":"cancelled"},"e4":{"status":"cancelled"}}'></textarea></details><details><summary>重写后的文本与图状态</summary><div id="rewrittenTexts"></div><pre id="stateView">尚无分析结果</pre></details></section>
  <section class="panel history"><div class="panel-heading"><h2>版本记录</h2><p class="hint">恢复旧版本会生成新版本；分支拥有独立状态。</p></div><div id="historyList"></div></section>

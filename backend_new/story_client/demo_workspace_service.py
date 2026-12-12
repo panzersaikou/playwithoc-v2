@@ -179,6 +179,7 @@ def _episode_beats(saga_id: str, episode_id: str) -> List[Dict]:
             "branch_step": brief.get("branch_step", 0),
             "created_at": brief.get("created_at", ""),
             "status": brief.get("status", "draft"),
+            "scene_location": brief.get("scene_location") or {},
             "graph_contract": brief.get("graph_contract", {}) if brief.get("graph_text_hash") == hashlib.sha256(story.encode()).hexdigest() else {},
         })
     return sorted(beats, key=lambda beat: (beat.get("created_at", ""), beat.get("subepisode_id", "")))
@@ -537,6 +538,7 @@ def _generate_beat_payload(
     previous_beats: List[Dict],
     lineage: Optional[Dict] = None,
 ) -> Dict:
+    from storygraph.retrieval import POINT_PROMPT, model_attributes
     fallback_story = _story_from_instruction(instruction, characters, beat_index)
     fallback = {
         "title": _summary(instruction, 48) or "Story Beat",
@@ -551,7 +553,8 @@ def _generate_beat_payload(
     system = (
         "You are the story engine for a revision-aware OC narrative workspace. "
         "Return STRICT JSON only with keys: title, summary, story, commitments, character_state_delta, graph_contract. "
-        "graph_contract is {location_id, new_locations:[], requires:[], effects:[], references:[], important:false, importance_reason:''}. "
+        "graph_contract is {key_points:[], location_id, new_locations:[], requires:[], effects:[], references:[], important:false, importance_reason:''}. "
+        "Inside graph_contract: " + POINT_PROMPT +
         "Use graph_context stable character/location/event IDs. Facts are {scope,key,value}; scope is 'world' or a character ID. "
         "requires is an AND of nonempty OR lists of necessary facts; effects assigns facts. "
         "references are {event_id,kind,fields,required}; kind is recalls,caused_by,foreshadows or mentions. "
@@ -571,7 +574,9 @@ def _generate_beat_payload(
         "into earlier scenes or grant knowledge of those scenes without a source. If linked_event_id is supplied, "
         "make that connection explicit in this scene and add a field-specific graph reference supported by the prose. "
         "Honor confirmed_scene_location exactly; this is the author's confirmed primary setting for this beat. "
-        "Always return graph_contract.location_id and new_locations with named places; reuse graph_context.locations IDs. "
+        "Reuse graph_context.locations IDs. Prefer one broad primary location across connected beats. "
+        "Keep rooms and incidental spots in the prose. Only add a location when a distinct setting matters. "
+        "Respect previous_events[].scene_location when confirmed. Leave new_locations empty when reusing a place. "
         "If the setting is genuinely unspecified, leave location_id empty rather than inventing a place. "
         "Non-focal OCs in the episode context are background only; do not mention or update them unless "
         "the author instruction or previous accepted beats explicitly bring them into this beat. "
@@ -623,6 +628,11 @@ def _generate_beat_payload(
             raise RuntimeError('Model returned an invalid or too-short story; no fallback story was saved.')
         out["story"] = fallback_story
         out["summary"] = _summary(fallback_story)
+    contract = out.get('graph_contract')
+    if isinstance(contract, dict) and 'key_points' in contract:
+        attrs = model_attributes(out['story'], contract.pop('key_points'))
+        if attrs:
+            contract['key_points'] = attrs['key_points']
     if not isinstance(out.get("commitments"), list):
         out["commitments"] = fallback["commitments"]
     if not isinstance(out.get("character_state_delta"), dict):

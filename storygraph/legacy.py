@@ -12,6 +12,7 @@ from .engine import digest, materialize
 from .fixtures import event
 from .model import ValidationError, require, validate_story
 from .store import ConflictError
+from .retrieval import model_attributes
 
 CONTRACT_FIELDS = ('requires', 'effects', 'references', 'important', 'importance_reason')
 WORKSPACE_LOCK = threading.RLock()
@@ -128,8 +129,10 @@ def convert(episode_dir, branch_id='main'):
         contract = meta.get('graph_contract')
         if isinstance(contract, dict) and meta.get('graph_text_hash') == text_hash(text):
             for loc in contract.get('new_locations', []):
-                if isinstance(loc, dict) and loc.get('id') and loc.get('name'):
+                if (isinstance(loc, dict) and loc.get('id') and loc['id'] == contract.get('location_id')
+                        and known_name(loc.get('name')) and not loc.get('unknown')):
                     locations[loc['id']] = loc
+            e['attributes'] = model_attributes(text, contract.get('key_points'))
             for field in CONTRACT_FIELDS:
                 if field in contract:
                     e[field] = deepcopy(contract[field])
@@ -191,6 +194,7 @@ def generation_context(episode, previous_beats, lineage=None, root=None):
             'default_location': {'id': stable_id('l_', place), 'name': place},
             'previous_events': [{'id': stable_id('e_', b['subepisode_id']),
                                  'story': b.get('final_story') or b.get('draft_story') or '',
+                                 'scene_location': b.get('scene_location') or {},
                                  'contract': b.get('graph_contract') or {}}
                                 for b in previous_beats if b.get('status') != 'cancelled']}
 
@@ -216,6 +220,61 @@ class LegacyBridge:
         story = convert(path, branch_id)
         story['provenance']['saga_id'] = saga_id
         return self.store.create(story)
+
+    def sync_locations(self, pid, version, story, place, metadata):
+        """Write only selected location metadata, even before semantic annotation."""
+        from .locations import assign_batch, normalize
+        with WORKSPACE_LOCK:
+            prov = story.get('provenance', {})
+            require(prov.get('source') == 'playwithoc-demo' and story['branch_id'] == prov.get('source_branch'),
+                    'Only the original imported branch can update its source')
+            episode = safe_episode(self.root, prov['saga_id'], prov['episode'])
+            current = convert(episode, story['branch_id'])
+            if current['provenance']['source_fingerprint'] != prov['source_fingerprint']:
+                raise ConflictError('原故事已更新，请重新导入当前故事快照再补地点。')
+            ids = metadata['event_ids']
+            # Enforce the source branch’s own locks and hard references as well.
+            # A model annotation may have proposed a new, non-hashed ID in the
+            # graph after import. Preserve that ID if the source has no collision.
+            if not any(p['id'] == place['id'] or normalize(p['name']) == normalize(place['name'])
+                       for p in current['locations']):
+                current['locations'].append({'id': place['id'], 'name': place['name']})
+            _, original_place = assign_batch(current, ids, place['name'])
+            require(original_place['id'] == place['id'] and
+                    normalize(original_place['name']) == normalize(place['name']),
+                    'The place catalog changed. Re-import the story first.')
+            originals = {e['id']: e for e in current['events']}
+            edited = {e['id']: e for e in story['events']}
+            updates = {}
+            for eid in ids:
+                old = originals[eid]
+                require(edited[eid].get('source_beat_id') == old['source_beat_id'] and
+                        edited[eid]['text'] == old['text'], 'Review unsynced story text before applying locations')
+                path = episode / 'subepisodes' / old['source_beat_id'] / 'init/director.json'
+                require(path.resolve().is_relative_to(episode) and path.is_file(), 'Missing original beat metadata')
+                meta = read_json(path, {})
+                meta['scene_location'] = {'id': place['id'], 'name': place['name'], 'status': 'confirmed'}
+                contract = meta.get('graph_contract')
+                if isinstance(contract, dict) and contract:
+                    contract.update(location_id=place['id'], new_locations=[original_place])
+                updates[path] = meta
+            backup = self.root / '.graph-backups' / uuid.uuid4().hex
+            for path in updates:
+                copy = backup / path.relative_to(episode)
+                copy.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copy2(path, copy)
+            written = []
+            try:
+                for path, meta in updates.items():
+                    atomic_json(path, meta)
+                    written.append(path)
+                refreshed = convert(episode, story['branch_id'])
+                prov['source_fingerprint'] = refreshed['provenance']['source_fingerprint']
+                return self.store.commit(pid, version, story, {**metadata, 'backup': str(backup)})
+            except Exception:
+                for path in written:
+                    shutil.copy2(backup / path.relative_to(episode), path)
+                raise
 
     def publish(self, pid, version):
         with WORKSPACE_LOCK:
@@ -268,7 +327,10 @@ class LegacyBridge:
                                 characters=[names[c] for c in e['participants']],
                                 status='cancelled' if e['status'] == 'cancelled' else 'accepted',
                                 graph_contract={**{k: deepcopy(e[k]) for k in CONTRACT_FIELDS},
-                                                'location_id': e['location_id'], 'new_locations': story['locations']},
+                                                'location_id': e['location_id'],
+                                                'new_locations': [place] if e['location_status'] != 'unknown' else [],
+                                                'key_points': e['attributes']['key_points']
+                                                if e['attributes']['source'] == 'model' else []},
                                 graph_text_hash=text_hash(e['text']), graph_revision={'project_id': pid, 'version': version})
                     meta['character_state_snapshot'] = character_states(state['events'][e['id']]['after'])
                     meta['character_state_delta'] = {}

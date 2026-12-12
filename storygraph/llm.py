@@ -9,6 +9,7 @@ from copy import deepcopy
 
 from .engine import materialize
 from .fixtures import information_story
+from .retrieval import POINT_PROMPT, model_attributes
 from .model import EVENT_FIELDS, ValidationError, validate_story
 
 
@@ -101,6 +102,7 @@ class Model:
     def _contract(self):
         return (
             "You write dialogue-led fiction and its explicit event graph together. Return JSON only. "
+            "Event attributes are derived retrieval hints only, never use them as established facts or patch them. "
             "Use the requested language. One event is one independently revisable unit, not an entire chapter. "
             "Stable IDs refer to the SAME character, location or event across mentions. Never merge events by title alone. "
             "Fact scope 'world' is narrator-established truth; character IDs denote beliefs. Speech is not automatically "
@@ -115,9 +117,11 @@ class Model:
 
     def generate(self, story, instruction, eid, order):
         example = information_story()["events"][0]
+        example.pop('attributes', None)
         response = self.call(self._contract() +
                 "Return {event, new_characters:[], new_locations:[]}. Reuse known entity IDs. "
                 "New entities use unique IDs. Include all fields shown in event_example. "
+                "Reuse broad primary settings. Keep incidental rooms in the prose. In event: " + POINT_PROMPT +
                 "Use exactly event_id and order supplied. Your event text and graph must agree.",
                 {"instruction":instruction,"story":story,"current_state":materialize(story)["state"],
                  "event_id":eid,"order":order,"event_example":example})
@@ -130,6 +134,7 @@ class Model:
             if not isinstance(entities,list):
                 raise ValidationError("Generated entities must be lists")
             updated[key].extend(entities)
+        event['attributes'] = model_attributes(event.get('text'), event.pop('key_points', None))
         updated["events"].append(event)
         event['location_status'] = 'proposed'
         updated = validate_story(updated)
@@ -186,11 +191,13 @@ class Model:
         """Add contracts to existing prose; never regenerate or replace that prose."""
         out = self.call(self._contract() +
                         'Annotate the EXISTING story, preserving every event ID, text, order and status. '
-                        'Return {events:[{id,requires,effects,references,important,importance_reason,location_id}], '
+                        'Return {events:[{id,requires,effects,references,important,importance_reason,location_id,key_points}], '
                         'new_locations:[], initial_facts:[]}. Do not return rewritten prose. '
                         'Only use initial_facts explicitly established in the starting setup, never facts learned in later events. '
                         'Use the same fact keys for a fact across events. Only necessary causal prerequisites belong in requires. '
-                        'Reuse existing character IDs. New locations must be supported by the existing text. '
+                        + POINT_PROMPT +
+                        'Reuse existing character and location IDs. Keep rooms and incidental places in prose. '
+                        'Suggest a new primary location only if evidenced and no broader existing place fits. '
                         'Keep author-confirmed location_id values unchanged; report contradictions instead of silently changing them.', {'story': story})
         rows = out.get('events')
         expected = {e['id'] for e in story['events']}
@@ -208,6 +215,10 @@ class Model:
         indexed = {r['id']: r for r in rows}
         for event in updated['events']:
             row = indexed[event['id']]
+            if 'key_points' in row:
+                attrs = model_attributes(event['text'], row.pop('key_points'))
+                if attrs:
+                    event['attributes'] = attrs
             if set(row) - allowed:
                 raise ValidationError('Annotation cannot change prose or other event fields')
             if event.get('location_status') == 'confirmed' and row.get('location_id', event['location_id']) != event['location_id']:

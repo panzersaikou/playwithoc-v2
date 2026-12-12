@@ -125,6 +125,8 @@ def validate_story(raw):
                     all(f in REFERENCE_FIELDS for f in ref["fields"]), "Reference needs explicit fields")
             require(type(ref.get("required")) is bool, "Reference required must be boolean")
     s["events"].sort(key=lambda e: e["order"])
+    from .retrieval import derive_attributes
+    derive_attributes(s)
     return s
 
 

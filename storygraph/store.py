@@ -105,7 +105,7 @@ class Store:
             if plan_id:
                 p = db.execute("SELECT * FROM plans WHERE id=? AND project_id=?", (plan_id,pid)).fetchone()
                 old = db.execute("SELECT story FROM revisions WHERE project_id=? AND version=?",(pid,expected_version)).fetchone()
-                if p is None or p["used"] or p["version"] != expected_version or p["base_hash"] != digest(json.loads(old["story"])):
+                if p is None or p["used"] or p["version"] != expected_version or p["base_hash"] != digest(validate_story(json.loads(old["story"]))):
                     raise ConflictError("Plan is stale or belongs to another revision")
                 db.execute("UPDATE plans SET used=1 WHERE id=?", (plan_id,))
             version = expected_version + 1

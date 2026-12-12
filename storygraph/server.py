@@ -92,7 +92,8 @@ def make_handler(service, token):
                 pid,action = parts[2:]
                 operations = {"preview":service.preview,"propose":service.propose,"rewrite":service.rewrite,
                               "commit":service.commit,"generate":service.generate,"annotate":service.annotate,
-                              "locations":service.add_location}
+                              "locations":service.add_location,"search":service.search,
+                              "confirm-locations":service.assign_locations,"extract-points":service.enrich}
                 if action in operations:
                     return self.send_json(operations[action](pid,data))
                 if action == "branch":

@@ -152,7 +152,10 @@ def mount_graph(app, service, bridge):
             d = request.get_json() or {}
             methods = {'preview': service.preview, 'propose': service.propose,
                        'rewrite': service.rewrite, 'commit': service.commit,
-                       'generate': service.generate, 'annotate': service.annotate, 'locations': service.add_location}
+                       'generate': service.generate, 'annotate': service.annotate, 'locations': service.add_location,
+                       'search': service.search, 'extract-points': service.enrich}
+            if operation == 'confirm-locations':
+                return service.assign_locations(pid, d, bridge)
             if operation in methods:
                 return methods[operation](pid, d)
             if operation == 'publish':

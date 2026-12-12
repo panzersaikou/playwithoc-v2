@@ -72,19 +72,29 @@ def build_graph(story, weights=None, state=None):
     w = validate_weights(weights)
     from .locations import known_name
     known_places = {p['id'] for p in story['locations'] if known_name(p['name']) and not p.get('unknown')}
+    # Keep placeholder IDs in the editable snapshot for old data compatibility.
+    # Only a confirmed primary setting is a graph entity on this path.
+    confirmed = {e['id'] for e in story['events'] if e['location_id'] in known_places
+                 and e.get('location_status', 'confirmed') == 'confirmed'}
+    settings = {e['location_id'] for e in story['events'] if e['id'] in confirmed}
     state = state or materialize(story)
     nodes, edges = [], []
     for kind in ("characters", "locations"):
         for entity in story[kind]:
+            if kind == 'locations' and entity['id'] not in settings:
+                continue
             nodes.append({"id": entity["id"], "label": entity["name"],
                           "type": "character" if kind == "characters" else "location"})
     for e in story["events"]:
         nodes.append({"id": e["id"], "label": e["title"], "type": "event", "order": e["order"],
+                      "attributes": e.get("attributes", {}),
+                      "location_status": e.get("location_status", "confirmed" if e['id'] in confirmed else "unknown"),
                       "important": e["important"], "locked": e["locked"], "status": e["status"]})
         for p in e["participants"]:
             edges.append({"source": p, "target": e["id"], "type": "participates", "weight": 0})
-        edges.append({"source": e["location_id"], "target": e["id"], "type": "located_at", "weight": 0,
-                      "confirmation": e.get('location_status', 'confirmed')})
+        if e["id"] in confirmed:
+            edges.append({"source": e["location_id"], "target": e["id"], "type": "located_at", "weight": 0,
+                          "confirmation": "confirmed"})
         for ref in e["references"]:
             edges.append({"source": ref["event_id"], "target": e["id"], "type": "references",
                           "weight": w["references"], "kind": ref["kind"], "fields": ref["fields"],
@@ -96,8 +106,7 @@ def build_graph(story, weights=None, state=None):
         if shared:
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_character",
                           "weight": w["shared_character"], "entities": shared})
-        if (a["location_id"] == b["location_id"] and a['location_id'] in known_places and
-                a.get('location_status', 'confirmed') == b.get('location_status', 'confirmed') == 'confirmed'):
+        if a["location_id"] == b["location_id"] and a['id'] in confirmed and b['id'] in confirmed:
             edges.append({"source": a["id"], "target": b["id"], "type": "shared_location",
                           "weight": w["shared_location"], "entities": [a["location_id"]]})
     for i, edge in enumerate(edges):

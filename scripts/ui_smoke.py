@@ -1,4 +1,5 @@
 """Optional UI check. Requires Playwright and a browser; start the server first."""
+import json
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright, expect
@@ -11,6 +12,29 @@ with sync_playwright() as p:
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto('http://127.0.0.1:8020')
     expect(page.locator('#storyTitle')).not_to_have_text('选择一个实验案例')
+    # Exercise a pre-v2.2 snapshot with two unconfirmed locations.
+    snapshot = page.evaluate('workspace.story')
+    for e in snapshot['events']:
+        e.pop('attributes', None)
+    for e in snapshot['events'][:2]:
+        e['location_status'] = 'proposed'
+    page.locator('#importFile').set_input_files({'name': 'old.json', 'mimeType': 'application/json',
+                                                'buffer': json.dumps(snapshot).encode()})
+    expect(page.locator('#batchRows input')).to_have_count(2)
+    page.locator('#batchToggle').click()
+    page.locator('#batchAll').check()
+    page.locator('#batchPlace').select_option(label='工坊')
+    page.locator('#batchSave').click()
+    expect(page.locator('#toolStatus')).to_contain_text('只保存到图')
+    expect(page.locator('#batchRows input')).to_have_count(0)
+    page.locator('#findText').fill('钟楼入口')
+    page.locator('#findButton').click()
+    expect(page.locator('.match-card')).to_have_count(3)
+    page.locator('#similarButton').click()
+    expect(page.locator('#matchHeading')).to_contain_text('相似')
+    page.locator('.match-card').first.click()
+    expect(page.locator('#pointList')).to_be_visible()
+    page.locator('#clearMatches').click()
     page.get_by_role('button',name='载入案例',exact=True).click()
     expect(page.locator('#eventCancelled')).to_be_checked()
     page.get_by_role('button',name='分析改动范围',exact=True).click()
@@ -49,5 +73,5 @@ with sync_playwright() as p:
     expect(mobile.locator('#eventList .event-card').first).to_be_visible()
     assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile overflow'
     assert not errors, errors
-    print('UI checks passed: preview, blocked commit, repair commit, branch, alternative source, references, missing-key error, mobile layout.')
+    print('UI checks passed: bulk locations, search, similar beats, preview, blocked commit, repair commit, branch, alternative source, references, missing-key error, mobile layout.')
     browser.close()
