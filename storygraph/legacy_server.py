@@ -103,6 +103,10 @@ def mount_graph(app, service, bridge):
     def graph_js():
         return send_from_directory(ROOT / 'web', 'app.js')
 
+    @app.get('/view.js')
+    def graph_view():
+        return send_from_directory(ROOT / 'web', 'view.js')
+
     @app.get('/style.css')
     def graph_css():
         return send_from_directory(ROOT / 'web', 'style.css')

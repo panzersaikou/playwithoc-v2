@@ -643,7 +643,7 @@
                 <div class="participant-row" v-if="node.participants">
                   <span v-for="name in node.participants" :key="name">{{ name }}</span>
                 </div>
-                <div v-if="!demoMode && node.attributes" class="beat-facts">
+                <div v-if="!demoMode && node.attributes && selectedNodeId !== node.id" class="beat-facts">
                   <span>{{node.attributes.location?.name || 'Place unknown'}}</span>
                   <span>{{node.attributes.time?.label || 'Time unknown'}}</span>
                   <span v-if="node.attributes.props.length">{{node.attributes.props.length}} {{node.attributes.props.length===1?'prop':'props'}}</span>
@@ -2759,6 +2759,8 @@ export default {
 </script>
 
 <style scoped>
+:global(body:has(.playwithoc)) { margin: 0; }
+
 * {
   box-sizing: border-box;
 }
@@ -5186,41 +5188,35 @@ input, textarea, select {
   font-size: 11px;
 }
 
-@media (max-width: 980px) {
-  .playwithoc {
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-  }
-
-  .workspace-layout, .story-image-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .panel {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .image-content {
-    border-left: none;
-    border-top: 1px solid var(--border);
-  }
+@media (max-width: 1390px) {
+  .workspace-layout { grid-template-columns: 22% minmax(0, 1fr) 27%; }
+  .panel-header, .authoring-header { padding: 0 12px; }
+  .panel-title { font-size: 16px; }
+  .panel-caption { font-size: 12px; }
+  .authoring-header { flex-wrap: wrap; gap: 6px; padding-block: 10px; }
+  .center-scroll, .character-list, .timeline { padding: 12px; }
+  .character-card { padding: 12px; }
+  .commit-strip { left: 23%; right: 28%; }
 }
-
-@media (max-width: 1100px) {
-  .workspace-layout {
-    grid-template-columns: 250px minmax(500px, 1fr);
-  }
-
-  .right-panel {
-    display: none;
-  }
-
-  .commit-strip {
-    right: 20px;
-    left: 270px;
-  }
+@media (max-width: 1050px) {
+  .playwithoc { height: auto; min-height: 100vh; overflow: visible; grid-template-rows: auto 1fr; }
+  .topbar { flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .workspace-layout { grid-template-columns: minmax(0, 1fr) minmax(290px, 36%); }
+  .workspace-layout > .panel:first-child { grid-column: 1 / -1; max-height: 380px; }
+  .panel { border: none; border-bottom: 1px solid var(--border); }
+  .commit-strip { left: 12px; right: 12px; }
+  .story-image-grid { grid-template-columns: 1fr; }
+  .image-content { border-left: none; border-top: 1px solid var(--border); }
+}
+@media (max-width: 800px) {
+  .workspace-layout, .intent-controls { grid-template-columns: minmax(0, 1fr); }
+  .topbar-center, .top-actions, .operation-tabs, .intent-input-wrap { flex-wrap: wrap; }
+  .operation-tabs { gap: 3px; }
+  .operation-tabs .operation-btn { min-width: 0; padding: 9px 7px; font-size: 13px; }
+  .workspace-layout > .panel:first-child { max-height: 460px; }
+  .intent-input, .workspace-status-main, .field, .scroll { min-width: 0; }
+  .intent-input { font-size: 16px; }
+  .top-actions .secondary-btn { font-size: 13px; padding: 9px 12px; }
 }
 
 .field-hint {

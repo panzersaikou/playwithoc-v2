@@ -11,7 +11,7 @@
         @change="$emit('location-change', { id: locationChoice.id, confirmed: $event.target.checked })" />
         I confirm this is the setting for the next beat.
       </label>
-      <p v-else>AI records the setting, time and key props with the beat. You can confirm the location in the timeline.</p>
+      <p v-else>AI records the place, time and props. Confirm the setting in the timeline.</p>
     </div>
     <details>
       <summary>Add a location</summary>
@@ -51,15 +51,23 @@ export default {
 </script>
 
 <style scoped>
-.story-tools { margin: 12px 0; padding: 16px; border: 1px solid #c4d1bf; border-radius: 12px; background: #f5f8ef; }
-label { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
-input:not([type=checkbox]), select, textarea { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #bcc9b7; border-radius: 6px; font: inherit; background: white; }
+.story-tools { min-width: 0; text-align: left; color: var(--text-2); }
+label { display: grid; gap: 7px; font-size: 12px; font-weight: 700; }
+.location-row > label:first-child { font-size: 11px; color: var(--text-3); letter-spacing: .08em; }
+input:not([type=checkbox]), select, textarea {
+  min-width: 0; width: 100%; box-sizing: border-box; padding: 9px 10px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  font: inherit; font-size: 13px; font-weight: 500; background: white; color: var(--text);
+}
+input, select, textarea { accent-color: var(--primary); outline-color: var(--primary); }
 textarea { min-height: 65px; resize: vertical; }
-.confirmation { display: flex; align-items: center; }
-summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
-details + details { border-top: 1px solid #d3ddce; }
-button { padding: 10px 14px; border: 0; border-radius: 7px; background: #315f4c; color: white; cursor: pointer; }
+.confirmation { display: flex; align-items: flex-start; margin-top: 8px; font-weight: 500; }
+.confirmation input { margin: 2px 0 0; }
+summary { cursor: pointer; padding: 7px 0; font-size: 12px; font-weight: 650; color: var(--primary-dark); }
+details[open] { margin-top: 8px; padding: 4px 12px 12px; background: var(--surface-purple); border-radius: 12px; }
+details label { margin: 5px 0 10px; }
+button { padding: 8px 12px; border: 0; border-radius: 9px; background: var(--primary); color: white; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-p { font-size: 13px; line-height: 1.6; }
+p { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
 .error { color: #a33428; }
 </style>

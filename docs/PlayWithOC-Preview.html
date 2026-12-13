@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlayWithOC · Event Graph</title>
+  <style>
+:root {
+  --bg: #f5f6fb;
+  --surface: white;
+  --soft: #fafbfe;
+  --primary: #6757e8;
+  --dark: #5544d6;
+  --tint: #efedff;
+  --ink: #242632;
+  --text: #616678;
+  --muted: #757b90;
+  --line: #e4e6ee;
+  --shadow: 0 2px 8px rgba(40,45,80,.05);
+  font: 14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  accent-color: var(--primary);
+}
+* { box-sizing: border-box; }
+[hidden], :empty:is(#notice,#dialogStatus,#toolStatus,#repairHints,.chips) { display: none !important; }
+body, h1, h2, h3, p { margin: 0; }
+body { overflow-wrap: anywhere; }
+h1, h2 { font-size: 18px; line-height: 1.4; }
+h3 { font-size: 15px; }
+button, .button, input, textarea, select { font: inherit; color: inherit; }
+button, .button {
+  display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+  background: white; color: #41465a; cursor: pointer; border: 1px solid #dcdfea;
+  border-radius: 10px; padding: 9px 13px; font-size: 13px; line-height: 1.35;
+  font-weight: 600; text-decoration: none; transition: box-shadow .15s, border-color .15s, background .15s;
+}
+button:not(:disabled):hover, .button:hover { border-color: #b7acf9; color: var(--dark); background: #faf9ff; }
+button.primary, .button.primary { background: var(--primary); border-color: var(--primary); color: white; }
+button.primary:not(:disabled):hover, .button.primary:hover { color: white; background: var(--dark); }
+button:disabled { opacity: .52; cursor: default; }
+button.text-button { color: var(--dark); background: transparent; border: none; padding: 3px; }
+:focus-visible { outline: 3px solid #bcb3ff; outline-offset: 2px; }
+input:not([type=checkbox],[type=range]), textarea, select {
+  min-width: 0; max-width: 100%; width: 100%; background: white; border: 1px solid #d9dce8;
+  border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 400;
+}
+textarea { resize: vertical; line-height: 1.65; display: block; }
+input::placeholder,textarea::placeholder { color: var(--muted); }
+input[type=checkbox] { margin: 0; width: 14px; height: 14px; flex-shrink: 0; }
+label { display: grid; gap: 6px; min-width: 0; font-weight: 600; }
+summary { cursor: pointer; padding: 10px 0; font-size: 13px; color: var(--dark); font-weight: 600; }
+small, .hint { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.wide { width: 100%; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); font-weight: 500; }
+.topbar, .brand, .workspace-state, .top-actions, .section-head, .panel-heading, .beat-head,
+.character-head, .tools-row, .actions, .graph-top, .legend, .row, .term-list, .scene-tags, .chips {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+}
+.topbar, .panel-heading, .section-head, .graph-top, .tools-row { justify-content: space-between; }
+.top-actions, .actions, .tools-row, .panel-heading, .graph-top, .row, .term-list, .scene-tags, .chips, .legend, .beat-head { flex-wrap: wrap; }
+.topbar {
+  padding: 0 26px; min-height: 78px; background: white; border-bottom: 1px solid var(--line);
+}
+.brand { gap: 12px; line-height: 1.25; flex-shrink: 0; }
+.brand-icon {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  font-weight: 800; font-size: 22px; color: white; background: linear-gradient(135deg,#7867f0,#5443d5);
+}
+.brand strong { font-size: 25px; font-weight: 750; letter-spacing: -.5px; }
+.brand small { font-size: 13px; margin-top: 2px; color: #81869a; }
+.workspace-state { padding: 9px 14px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); max-width: 35%; }
+.status-dot { flex: none; width: 8px; height: 8px; border-radius: 100%; background: #52a36a; }
+.loading .status-dot { background: #e39148; }
+#storyTitle, #versionLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#versionLabel { font-size: 12px; color: var(--dark); }
+.top-actions :is(button,a) { padding: 10px 15px; font-size: 14px; }
+.layout { display: grid; grid-template-columns: clamp(260px,21vw,330px) minmax(0,1fr) clamp(290px,25vw,390px); }
+.side, .center { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.side { background: white; }
+.cast { border-right: 1px solid var(--line); }
+.timeline { border-left: 1px solid var(--line); }
+.section-head { padding: 12px 18px; background: white; border-bottom: 1px solid var(--line); min-height: 68px; flex-wrap: wrap; }
+.heading-icon { color: var(--primary); margin-right: 3px; }
+.scroll { padding: 17px; scrollbar-width: thin; scrollbar-color: #dcddec transparent; min-width: 0; }
+#centerScroll { padding: 18px; }
+.counter,.key,.badge,.scene-tags span {
+  background: var(--tint); color: var(--dark); font-size: 11px; font-weight: 600;
+  line-height: 1.5; border-radius: 7px; padding: 3px 7px;
+}
+.section-head .counter { font-size: 12px; min-width: 25px; text-align: center; }
+.panel, .character-card, .event-card {
+  padding: 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 14px; min-width: 0;
+}
+.character-card.present { border-color: #cbc4fa; }
+.character-head { gap: 11px; }
+.character-head strong { font-size: 16px; }
+.character-head .counter { flex-shrink: 0; margin-left: auto; }
+.avatar { width: 43px; height: 43px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 700; }
+.color-0 { color: #7052cf; background: #eee9ff; }
+.color-1 { color: #4271bd; background: #e5efff; }
+.color-2 { color: #bb6351; background: #ffece4; }
+.color-3 { color: #338476; background: #e1f5ee; }
+.chips { margin-top: 12px; gap: 6px; }
+.chips button, .term-list button { font-size: 12px; padding: 4px 9px; border-radius: 7px; background: var(--soft); color: var(--text); border-color: var(--line); }
+.chips button.current { background: var(--tint); color: var(--dark); border-color: #dad3ff; }
+.key-events,.side-tools { border-top: 1px solid var(--line); padding: 16px 0; }
+.key-events h3 { margin-bottom: 8px; }
+.key-item { justify-content: space-between; width: 100%; text-align: left; margin-top: 6px; padding: 11px; background: var(--soft); }
+.key-item span { white-space: nowrap; font-size: 11px; color: var(--muted); }
+.generate { display: grid; gap: 9px; }
+#modelStatus { margin: 9px 0 16px; }
+.event-list { position: relative; padding-left: 23px; }
+.event-list:before { content: ""; position: absolute; top: 21px; bottom: 12px; left: 6px; width: 2px; background: #e4e6f4; }
+.event-card { display: block; width: 100%; position: relative; color: var(--ink); text-align: left; font-weight: 400; line-height: 1.55; padding: 14px 16px; }
+.event-card:before {
+  content: ""; position: absolute; top: 17px; left: -25px; background: #899cda;
+  border-radius: 100%; width: 10px; height: 10px; border: 3px solid white;
+}
+.event-card.active:before { background: var(--primary); box-shadow: 0 0 0 2px #ded9ff; }
+.event-card.active { background: #f7f5ff; border-color: #9184ef; box-shadow: 0 2px 8px #6757e812; }
+.beat-head { font-size: 12px; font-weight: 700; color: #5544cb; gap: 7px; }
+.key { background: #fff1db; color: #985e12; }
+.event-card strong { display: block; font-size: 15px; margin: 5px 0; }
+.event-card.cancelled strong { text-decoration: line-through; }
+.event-card p { color: var(--text); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.event-card small { margin-top: 9px; }
+#tabs { display: flex; background: #f4f5fa; border: 1px solid var(--line); padding: 3px; border-radius: 12px; }
+#tabs button { background: transparent; border-color: transparent; padding: 7px 13px; color: var(--text); border-radius: 9px; }
+#tabs [aria-pressed=true] { background: white; color: var(--primary); border-color: var(--line); box-shadow: var(--shadow); }
+#notice, #dialogStatus, #toolStatus, #resultSummary, #repairHints, #explanation {
+  font-size: 13px; color: #514393; background: var(--tint); border-radius: 10px; padding: 10px 13px; margin-bottom: 14px;
+}
+#toolStatus, #repairHints, #explanation { margin: 12px 0 0; }
+#graphWarning { color: #925807; margin: 0 0 12px; }
+#notice.error, #dialogStatus.error, #toolStatus.error, #repairHints { color: #a03d30; background: #fff2ee; }
+.story-tools { padding: 11px; }
+.find-form { display: flex; flex: 1; gap: 8px; min-width: min(315px,100%); }
+.find-form button { flex: none; }
+.find-form input[type=search] { border: none; background: var(--soft); }
+.graph-panel { padding: 0; overflow: hidden; }
+.graph-top { padding: 14px 16px; }
+.legend { font-size: 12px; color: var(--text); gap: 12px; }
+.legend span:before { content: ""; display: inline-block; width: 8px; height: 8px; background: #786ae9; border-radius: 50%; margin-right: 5px; }
+.legend .character-dot:before { background: #6490d5; }
+.legend .location-dot:before { background: #df9a4c; }
+.legend .prop-dot:before { background: #38a092; }
+.legend .reference-dot:before { height: 2px; width: 13px; margin-bottom: 3px; border-radius: 0; background: #8171d4; }
+#graphWrap {
+  overflow: auto; max-height: 54vh; border-block: 1px solid var(--line); scrollbar-width: thin;
+  background: radial-gradient(#dfe2f0 .85px,transparent 1px) 0 0/18px 18px,#fbfcff;
+}
+#graph { display: block; width: 100%; max-width: 920px; margin: 0 auto; }
+@media(min-width:961px) {
+  .preview #graph { max-width: clamp(510px,65vh,840px); }
+  .preview #graphWrap { max-height: none; }
+}
+#graph [role=button] { cursor: pointer; }
+#graph text { font-family: inherit; user-select: none; }
+.edge { fill: none; stroke: #c9cfe1; stroke-width: 1.7; }
+.edge.direct { stroke: #9286ea; stroke-width: 2.3; }
+.edge.depends_on, .edge.references { stroke: #8171d4; }
+.edge.appears_in { stroke: #66baae; }
+.edge.highlight { stroke: #d27142; stroke-width: 3; }
+#graph rect { stroke-width: 1.4; }
+#graph .linked rect { stroke-width: 2; }
+#graph [role=button]:hover rect, #graph [role=button]:focus rect { stroke: var(--primary); stroke-width: 2.4; }
+.graph-event rect { fill: #fff; stroke: #c7cbe1; }
+.graph-event.active rect { fill: #eeebff; stroke: var(--primary); stroke-width: 2.3 !important; }
+.node-title { fill: var(--ink); font-size: 18px; font-weight: 700; }
+.graph-event.active .node-title { fill: #4b39bd; }
+.node-detail { fill: #676b82; font-size: 14px; }
+.entity-label { font-size: 16px; font-weight: 600; }
+.graph-character { fill: #4269a6; }
+.graph-character rect { fill: #ebf3ff; stroke: #abc7ef; }
+.graph-location { fill: #955a1b; }
+.graph-location rect { fill: #fff4e4; stroke: #ecc188; }
+.graph-prop { fill: #247b70; }
+.graph-prop rect { fill: #e4f7f2; stroke: #8fcfc2; }
+.graph-event.rewrite rect { fill: #fff0eb; stroke: #e39274; }
+.graph-event.review rect { fill: #fff7e5; stroke: #e6b553; }
+#selection { padding: 17px 20px; }
+#selection .panel-heading > div { flex: 1; min-width: 140px; }
+#beatText { white-space: pre-wrap; color: var(--text); line-height: 1.8; margin-top: 11px; }
+.scene-tags { margin-top: 8px; gap: 6px; }
+.scene-tags span { font-size: 12px; font-weight: 500; }
+#pointDetails { border-top: 1px solid var(--line); margin-top: 13px; }
+#pointDetails summary { padding-bottom: 0; }
+#pointDetails[open] summary { margin-bottom: 12px; }
+/* Search, revision and project controls */
+#matches,#batchPanel { border-top: 1px solid var(--line); padding: 14px 4px 6px; margin-top: 12px; }
+.match-card,.point-row,.history-entry,.toolbar,.batch-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.match-card { width: 100%; display: grid; text-align: left; padding: 12px; margin-top: 8px; justify-content: stretch; font-weight: 400; }
+.point-row > :first-child { flex: none; }
+blockquote { margin: 4px 0 8px; padding-left: 10px; border-left: 3px solid #dcd7ff; color: var(--text); }
+#pointList .hint, .location-review, .weights p { margin: 12px 0; }
+.batch-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 14px; }
+.batch-grid > * { min-width: 0; }
+.batch-row { border-top: 1px solid var(--line); flex-wrap: wrap; }
+.batch-row label { display: inline-flex; align-items: center; }
+.batch-row details { width: 100%; }
+.batch-row summary { padding: 0; font-weight: 400; }
+.batch-settings, .editor-panel { display: grid; gap: 14px; align-content: start; }
+.tune { padding: 4px 16px; }
+.weights { padding: 12px 0; border-top: 1px solid var(--line); }
+.weights p { color: var(--text); font-size: 12px; }
+.weight-row { display: grid; grid-template-columns: 88px 1fr 40px; align-items: center; font-size: 13px; margin-top: 12px; }
+#weightControls input { min-width: 0; }
+.location-review { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.model-editor { padding-top: 16px; border-top: 1px solid var(--line); }
+.model-editor button, details[open] > button, #resultSummary { margin-top: 10px; }
+#historyList { margin-top: 18px; }
+.history-entry { border-top: 1px solid var(--line); justify-content: space-between; }
+.table-scroll,pre { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td,th { border-bottom: 1px solid var(--line); padding: 10px 6px; text-align: left; }
+td:not(:last-child),th { min-width: 76px; }
+td:last-child { min-width: 165px; }
+.badge { display: inline-block; white-space: nowrap; }
+.badge.rewrite { background: #ffe6dd; color: #a34224; }
+.badge.review { background: #ffefcc; color: #815401; }
+.badge.preserve { background: #e1f5ee; color: #266b5b; }
+.rewrite-text,pre { padding: 12px; white-space: pre-wrap; background: var(--soft); border-radius: 10px; }
+dialog { border: 0; border-radius: 20px; padding: 22px; width: min(770px,95vw); max-height: 90dvh; background: var(--bg); color: var(--ink); }
+dialog::backdrop { background: rgba(28,27,58,.4); }
+dialog > .panel-heading, .legacy-panel .actions { margin-bottom: 14px; }
+.legacy-panel .actions { margin-top: 12px; }
+.legacy-panel label,.toolbar label { flex: 1; min-width: min(175px,100%); }
+.toolbar { flex-wrap: wrap; align-items: end; }
+@media(min-width:961px) {
+  body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr); }
+  .scroll { overflow: auto; }
+}
+@media(max-width:1390px) {
+  .layout { grid-template-columns: 22% minmax(0,1fr) 26%; }
+  .section-head, .scroll, #centerScroll { padding: 12px; }
+  .section-head h2, .section-head h1 { font-size: 16px; }
+  .character-card, .event-card { padding: 12px; }
+  .topbar { padding: 0 15px; }
+  #tabs button { padding: 7px 10px; }
+  .side .heading-icon { display: none; }
+  .side .section-head { flex-wrap: nowrap; }
+  .avatar { width: 35px; height: 35px; }
+  .character-head { gap: 7px; }
+  .top-actions :is(button,a) { padding: 9px 11px; font-size: 13px; }
+}
+@media(max-width:960px) {
+  .topbar { padding: 13px 14px; flex-wrap: wrap; }
+  .layout { grid-template-columns: 2fr 3fr; }
+  .center { grid-column: 1 / -1; order: -1; }
+  .brand small { font-size: 11px; }
+  .workspace-state { max-width: 48%; }
+  .section-head { min-height: 56px; }
+  #graphWrap { max-height: 58vh; }
+}
+@media(max-width:640px) {
+  .brand strong { font-size: 20px; }
+  .brand small { display: none; }
+  .brand-icon { border-radius: 11px; width: 35px; height: 35px; }
+  .brand { gap: 7px; }
+  .workspace-state { gap: 6px; padding: 7px 9px; font-size: 13px; }
+  .top-actions { width: 100%; gap: 6px; }
+  .top-actions :is(button,a) { flex: auto; padding: 8px; }
+  .layout,.batch-grid { grid-template-columns: minmax(0,1fr); }
+  .timeline { order: 1; }
+  .cast { order: 2; }
+  .side { border-top: 1px solid var(--line); }
+  .center .section-head { gap: 8px; }
+  #tabs { flex: 1; justify-content: space-around; }
+  #tabs button { flex: auto; }
+  .find-form { flex-wrap: wrap; }
+  .find-form button, #batchToggle { flex: auto; }
+  .graph-top { padding: 11px 12px; }
+  #selection { padding: 14px; }
+  #graph .node-title { font-size: 24px; }
+  #graph .node-detail { font-size: 20px; }
+  #graph .entity-label { font-size: 22px; }
+  #graph .edge { stroke-width: 2.6; }
+  .legend { gap: 8px; }
+  .panel-heading h2 { font-size: 16px; }
+  .tools-row { gap: 7px; }
+  .table-scroll { margin-inline: -6px; }
+  .term-list button { max-width: 100%; }
+}
+
+body.home { display: block; height: auto; }
+.home main { max-width: 1000px; padding: 0 20px; margin: clamp(26px,7vh,80px) auto; }
+.home h1 { font-size: 30px; margin-bottom: 7px; }
+.home p { margin: 10px 0 0; color: var(--text); line-height: 1.75; }
+.home .panel { padding: clamp(18px,2.3vw,30px); border-radius: 20px; }
+.home .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)); gap: 18px; margin: 28px 0 6px; }
+.home .cards section { display: flex; flex-direction: column; align-items: flex-start; }
+.home .cards .button { margin-top: auto; padding: 12px 19px; font-size: 14px; }
+.home .cards p:first-of-type { padding-bottom: 26px; }
+.home .cards .hint { color: var(--muted); }
+.home details { margin-top: 10px; }
+.home pre { font-family: "DejaVu Sans Mono",monospace; background: var(--bg); }
+</style>
+</head>
+<body class="preview">
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">P</span><div><strong>PlayWithOC</strong><small>Revision-Aware Narrative Workspace</small></div></div>
+  <div class="workspace-state"><span class="status-dot"></span><strong id="storyTitle">选择一个实验案例</strong><span id="versionLabel"></span></div>
+  <nav class="top-actions">
+    <button id="impactDemo" class="primary" aria-pressed="false">试试取消 Beat 1</button>
+    <button id="resetDemo">重置</button>
+  </nav>
+</header>
+<main class="layout">
+  <aside class="side cast">
+    <div class="section-head"><h2><span class="heading-icon">👥</span> Character Workspace</h2><span class="counter" id="castCount"></span></div>
+    <div class="scroll">
+      <div id="castList"></div>
+      <section class="key-events"><h3>✦ 关键事件</h3><div id="keyEvents"></div></section>
+    </div>
+  </aside>
+  <section class="center">
+    <div class="section-head">
+      <h1><span class="heading-icon">✦</span> Event Graph</h1>
+      <span class="counter">离线示例 · 只读</span>
+    </div>
+    <div class="scroll" id="centerScroll">
+      <div id="notice" role="status" aria-live="polite"></div>
+      <div id="mapView">
+        <section class="panel graph-panel">
+          <div class="graph-top">
+            <div class="legend"><span class="character-dot">人物</span><span class="event-dot">事件</span><span class="location-dot">地点</span><span class="prop-dot">道具</span><span class="reference-dot">引用 / 依赖</span></div>
+            <div class="actions">
+              <label class="check"><input type="checkbox" id="showEntities" checked>显示实体</label>
+            </div>
+          </div>
+          <div id="graphWrap"><svg id="graph" viewBox="0 0 720 480" role="group" aria-label="故事事件依赖图"></svg></div>
+          <div id="selection">
+            <div class="panel-heading">
+              <div><h2 id="beatTitle"></h2><div class="scene-tags" id="beatTags"></div></div>
+            </div>
+            <p id="beatText"></p>
+            <div id="explanation" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <aside class="side timeline">
+    <div class="section-head"><h2><span class="heading-icon">▤</span> Narrative Timeline</h2><span id="eventCount" class="counter">0</span></div>
+    <div class="scroll" id="timelineScroll"><div id="eventList" class="event-list"></div></div>
+  </aside>
+</main>
+<script>
+'use strict';
+// Shared by the live workspace and the standalone, read-only story example.
+const $ = id => document.getElementById(id);
+const names={target:'直接修改',rewrite:'必须修复',review:'建议复核',preserve:'保留',candidate:'候选'};
+function el(tag, text, cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function svg(tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
+function sceneLabel(a){
+  const place=a?.location||(a?.suggested_location?'待核对 · '+a.suggested_location:'地点待确认');
+  return [place,a?.time?.label].filter(Boolean).join(' · ');
+}
+
+// Move the two scrollable views independently, without jumping the whole page.
+function revealActiveBeat(){
+  for(const [container, selector] of [['graphWrap','.graph-event.active'],['timelineScroll','.event-card.active']]){
+    const box=$(container), target=box.querySelector(selector);
+    if(!target)continue;
+    const rect=target.getBoundingClientRect(), bounds=box.getBoundingClientRect();
+    if(rect.bottom>bounds.bottom||rect.top<bounds.top)box.scrollTop+=rect.top-bounds.top-(box.clientHeight-rect.height)/2;
+    if(rect.right>bounds.right||rect.left<bounds.left)box.scrollLeft+=rect.left-bounds.left-(box.clientWidth-rect.width)/2;
+  }
+}
+
+function drawWorkspace(story,graph,selected,impacts,actions){
+  const current=story.events.find(e=>e.id===selected);
+  const decisions=new Map((impacts||[]).map(r=>[r.event_id,r.decision]));
+  const cast=new Map(story.characters.map(c=>[c.id,{...c,beats:[]}]));
+  const timeline=$('eventList');
+  timeline.replaceChildren();
+  for(const beat of story.events){
+    for(const id of beat.participants)cast.get(id)?.beats.push(beat);
+    const active=beat.id===selected;
+    const card=el('button',undefined,'event-card'+(active?' active':'')+(beat.status==='cancelled'?' cancelled':''));
+    const header=el('span',undefined,'beat-head');
+    header.append(el('span','Beat '+beat.order));
+    if(beat.important)header.append(el('span','✦ 关键','key'));
+    if(beat.locked)header.append(el('span','锁定'));
+    if(decisions.has(beat.id)){
+      const decision=decisions.get(beat.id);
+      header.append(el('span',names[decision],'badge '+decision));
+    }
+    card.setAttribute('aria-pressed',String(active));
+    card.append(header,el('strong',beat.title||'未命名事件'),el('p',beat.text),el('small',sceneLabel(beat.attributes)));
+    card.addEventListener('click',()=>actions.pick(beat.id));
+    timeline.append(card);
+  }
+  $('castCount').textContent=cast.size;
+  $('eventCount').textContent=story.events.length;
+  $('castList').replaceChildren();
+  let i=0;
+  for(const person of cast.values()){
+    const active=current?.participants.includes(person.id);
+    const item=el('article',undefined,'character-card'+(active?' present':''));
+    const face=el('div',Array.from(person.name)[0],'avatar color-'+(i++%4));
+    const info=el('div');
+    info.append(el('strong',person.name),el('small',person.beats.length?'参与 '+person.beats.length+' 个 Beat':'尚未出场'));
+    const head=el('div',undefined,'character-head');
+    head.append(face,info);
+    if(active)head.append(el('span','在场','counter'));
+    const chips=el('div',undefined,'chips');
+    for(const beat of person.beats){
+      const b=el('button','Beat '+beat.order,beat.id===selected?'current':'');
+      b.title=beat.title;
+      b.addEventListener('click',()=>actions.pick(beat.id));
+      chips.append(b);
+    }
+    item.append(head,chips);
+    $('castList').append(item);
+  }
+  if(!cast.size)$('castList').append(el('p','故事中还没有角色。','hint'));
+  $('keyEvents').replaceChildren();
+  for(const e of graph.key_events){
+    const b=el('button',undefined,'key-item');
+    const deps=new Set(graph.edges.filter(edge=>edge.type==='depends_on'&&edge.source===e.id).map(edge=>edge.target));
+    const counts=[];
+    if(e.reference_count)counts.push(e.reference_count+' 处引用');
+    if(deps.size)counts.push(deps.size+' 处依赖');
+    b.append(el('strong',e.title),el('span',counts.join(' · ')||'已标记'));
+    b.title=e.reason;
+    b.addEventListener('click',()=>actions.pick(e.id));
+    $('keyEvents').append(b);
+  }
+  if(!graph.key_events.length)$('keyEvents').append(el('p','在修订时标记关键事件，方便随时跳转。','hint'));
+
+  $('beatTitle').textContent=current?'Beat '+current.order+' · '+current.title:'还没有 Beat';
+  $('beatText').textContent=current?.text||'先生成一个事件，或从「故事管理」导入故事。';
+  $('beatTags').replaceChildren();
+  if(current){
+    const a=current.attributes;
+    const people=current.participants.map(id=>cast.get(id)?.name).join('、');
+    for(const word of [people,sceneLabel(a),...a.props.map(p=>'◇ '+p.name)].filter(Boolean)){
+      $('beatTags').append(el('span',word));
+    }
+  }
+  drawGraph(graph,selected,impacts,actions);
+}
+
+// Nodes are laid out in story order. Curved arrows between beats follow the
+// direction of the dependency. Dashed arcs indicate weaker shared attributes.
+function drawGraph(graph,selected,impacts,actions){
+  const root=$('graph'), show=$('showEntities').checked;
+  root.replaceChildren();
+  const events=graph.nodes.filter(n=>n.type==='event');
+  const chars=graph.nodes.filter(n=>n.type==='character');
+  const right=graph.nodes.filter(n=>['location','prop'].includes(n.type));
+  const compact=matchMedia('(max-width:640px)').matches;
+  const height=Math.max(210,events.length*(compact?130:106)+28,show?Math.max(chars.length,right.length)*(compact?84:66)+32:0);
+  root.setAttribute('viewBox','0 0 720 '+height);
+  root.toggleAttribute('hidden',!events.length);
+  const positions=new Map();
+  function place(group,x,half){
+    group.forEach((node,i)=>{
+      const step=height/group.length;
+      positions.set(node.id,{x,y:step*(i+.5),half});
+    });
+  }
+  place(events,360,115);
+  if(show){place(chars,88,72);place(right,632,76);}
+  const defs=svg('defs');
+  for(const [id,fill] of [['arrow','#8171d4'],['focusArrow','#d27142']]){
+    const marker=svg('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto'});
+    marker.append(svg('path',{d:'M 0 0 L 10 5 L 0 10 z',fill}));
+    defs.append(marker);
+  }
+  root.append(defs);
+  const activePaths=new Set();
+  const decisions=new Map();
+  for(const row of impacts||[]){
+    decisions.set(row.event_id,row.decision);
+    if(['rewrite','review'].includes(row.decision)){
+      for(const p of row.path)activePaths.add([p.from,p.to,p.type].join('|'));
+    }
+  }
+  const connections={participates:'人物参与',located_at:'地点',appears_in:'道具出现',
+    depends_on:'状态依赖',references:'事件引用',shared_character:'共同人物',shared_prop:'共同道具',shared_location:'共同地点'};
+  const linked=new Set();
+  const edges=svg('g'), focus=svg('g');
+  root.append(edges,focus);
+  for(const edge of graph.edges){
+    const a=positions.get(edge.source),b=positions.get(edge.target);
+    if(!a||!b)continue;
+    const weak=edge.type.startsWith('shared_');
+    const impact=activePaths.has([edge.source,edge.target,edge.type].join('|'))||
+                 activePaths.has([edge.target,edge.source,edge.type].join('|'));
+    if(weak&&!impact&&(events.length>12||show))continue;
+    const direct=edge.target===selected||edge.source===selected;
+    if(direct)linked.add(edge.target===selected?edge.source:edge.target);
+    const dependency=a.x===b.x;
+    let d;
+    if(dependency){
+      const direction=weak?-1:1;
+      const bend=direction*(edge.type==='references'?199:165);
+      const x=a.x+direction*a.half;
+      d='M '+x+' '+a.y+' C '+(a.x+bend)+' '+a.y+','+(b.x+bend)+' '+b.y+','+x+' '+b.y;
+    }else{
+      const direction=Math.sign(b.x-a.x);
+      const mid=(a.x+direction*a.half+b.x-direction*b.half)/2;
+      d='M '+(a.x+direction*a.half)+' '+a.y+' C '+mid+' '+a.y+','+mid+' '+b.y+','+(b.x-direction*b.half)+' '+b.y;
+    }
+    const path=svg('path',{d,class:['edge',edge.type,direct?'direct':'',impact?'highlight':''].join(' ')});
+    if(weak||(edge.type==='located_at'&&edge.confirmation!=='confirmed'))path.setAttribute('stroke-dasharray','4 5');
+    if(dependency&&!weak)path.setAttribute('marker-end',impact?'url(#focusArrow)':'url(#arrow)');
+    path.append(svg('title',{},connections[edge.type]+(edge.weight?' · '+edge.weight:'')));
+    (impact||direct?focus:edges).append(path);
+  }
+  function label(group,x,y,text,cls,width){
+    const line=svg('text',{x,y,class:cls,'text-anchor':'middle'},text);
+    group.append(line);
+    // Fit mixed Latin/CJK names, keeping the full title in the tooltip.
+    if(line.getComputedTextLength()>width){
+      const chars=Array.from(text);
+      let lo=0,hi=chars.length;
+      while(hi-lo>1){
+        const mid=Math.floor((lo+hi)/2);
+        line.textContent=chars.slice(0,mid).join('')+'…';
+        if(line.getComputedTextLength()>width)hi=mid;
+        else lo=mid;
+      }
+      line.textContent=chars.slice(0,lo).join('')+'…';
+    }
+  }
+  for(const node of graph.nodes){
+    const p=positions.get(node.id);
+    if(!p)continue;
+    const decision=decisions.get(node.id);
+    const cls=['graph-'+node.type,node.id===selected?'active':'',linked.has(node.id)?'linked':'',decision||''];
+    const group=svg('g',{class:cls.join(' '),transform:'translate('+p.x+' '+p.y+')'});
+    root.append(group);
+    group.append(svg('title',{},node.label));
+    const event=node.type==='event';
+    const h=event?(compact?96:72):(compact?64:44);
+    group.append(svg('rect',{x:-p.half,y:-h/2,width:p.half*2,height:h,rx:event?13:18}));
+    if(event){
+      label(group,0,compact?-7:-5,(node.important?'✦ ':'')+node.label,'node-title',204);
+      const meta=decision?names[decision]:node.status==='cancelled'?'已取消':sceneLabel(node.attributes);
+      label(group,0,compact?26:18,'Beat '+node.order+(compact&&!decision?'':' · '+meta),'node-detail',205);
+    }else{
+      label(group,0,compact?8:6,(node.type==='prop'?'◇ ':'')+node.label,'entity-label',2*p.half-18);
+    }
+    const action=event?()=>actions.pick(node.id):node.type==='prop'&&actions.prop?()=>actions.prop(node.label):null;
+    if(action){
+      group.setAttribute('tabindex','0');
+      group.setAttribute('role','button');
+      group.setAttribute('aria-label',(event?'Beat '+node.order+' ':'搜索道具 ')+node.label);
+      group.addEventListener('click',action);
+      group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});
+    }
+  }
+}
+
+const demo={"story":{"schema_version":1,"title":"王城的银钥匙","branch_id":"main","characters":[{"id":"alice","name":"Alice","description":""},{"id":"jessica","name":"Jessica","description":""},{"id":"marcus","name":"Marcus","description":""},{"id":"king","name":"猫王","description":""}],"locations":[{"id":"castle","name":"王城","description":""},{"id":"inn","name":"旅店","description":""}],"initial_facts":[],"events":[{"id":"e1","order":1,"title":"拾到银钥匙","summary":"拾到银钥匙","text":"清晨，Alice 在王城的窗台上捡到一把银钥匙。","participants":["alice"],"location_id":"castle","requires":[],"effects":[{"scope":"alice","key":"has_key","value":true}],"references":[],"important":true,"importance_reason":"后续情节的信息来源","status":"active","locked":false,"scene_details":{"text_hash":"3d6247679ca28b5e8f615779da5fe7791c49c6266275a711d7b2963bb9e43ee9","time":{"label":"清晨","evidence":"清晨"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"拾到银钥匙"}],"location":{"name":"王城","evidence":"王城"}},"location_status":"confirmed","attributes":{"source":"local","text_hash":"3d6247679ca28b5e8f615779da5fe7791c49c6266275a711d7b2963bb9e43ee9","key_points":[{"kind":"event","point":"清晨，Alice 在王城的窗台上捡到一把银钥匙。","evidence":"清晨，Alice 在王城的窗台上捡到一把银钥匙。","keywords":[]}],"keywords":["银钥","钥匙","清晨","王城","窗台","台上","上捡","捡到","到一"],"participants":["Alice"],"location":"王城","time":{"label":"清晨","evidence":"清晨"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"拾到银钥匙"}],"suggested_location":null,"location_evidence":"王城"}},{"id":"e2","order":2,"title":"秘密交接","summary":"秘密交接","text":"午后，Alice 在旅店把银钥匙交给 Jessica。“等钟声响了再开门。”","participants":["alice","jessica"],"location_id":"inn","requires":[[{"scope":"alice","key":"has_key","value":true}]],"effects":[{"scope":"alice","key":"has_key","value":false},{"scope":"jessica","key":"has_key","value":true}],"references":[],"important":false,"importance_reason":"","status":"active","locked":false,"scene_details":{"text_hash":"78187866818f589b8cef0266621cd93a1a977e8e1dc78e95de5e0a3c315149cb","time":{"label":"午后","evidence":"午后"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"秘密交接"}],"location":{"name":"旅店","evidence":"旅店"}},"location_status":"confirmed","attributes":{"source":"local","text_hash":"78187866818f589b8cef0266621cd93a1a977e8e1dc78e95de5e0a3c315149cb","key_points":[{"kind":"event","point":"午后，Alice 在旅店把银钥匙交给 Jessica。","evidence":"午后，Alice 在旅店把银钥匙交给 Jessica。","keywords":[]},{"kind":"event","point":"“等钟声响了再开门。”","evidence":"“等钟声响了再开门。”","keywords":[]}],"keywords":["午后","旅店","银钥","钥匙","匙交","交给","等钟","钟声","声响","再开","开门"],"participants":["Alice","Jessica"],"location":"旅店","time":{"label":"午后","evidence":"午后"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"秘密交接"}],"suggested_location":null,"location_evidence":"旅店"}},{"id":"e3","order":3,"title":"旧账簿的记录","summary":"旧账簿的记录","text":"黄昏，Marcus 在王城翻到一条旧记录，银钥匙曾经属于猫王。","participants":["marcus"],"location_id":"castle","requires":[],"effects":[],"references":[],"important":false,"importance_reason":"","status":"active","locked":false,"scene_details":{"text_hash":"efc7a0b89b315a835140e2a23623fdcd75f045fcb198e6b340f6efa381759a9f","time":{"label":"黄昏","evidence":"黄昏"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"旧账簿的记录"}],"location":{"name":"王城","evidence":"王城"}},"location_status":"confirmed","attributes":{"source":"local","text_hash":"efc7a0b89b315a835140e2a23623fdcd75f045fcb198e6b340f6efa381759a9f","key_points":[{"kind":"event","point":"黄昏，Marcus 在王城翻到一条旧记录，银钥匙曾经属于猫王。","evidence":"黄昏，Marcus 在王城翻到一条旧记录，银钥匙曾经属于猫王。","keywords":[]}],"keywords":["记录","黄昏","王城","城翻","翻到","到一","一条","条旧","旧记","银钥","钥匙","匙曾"],"participants":["Marcus"],"location":"王城","time":{"label":"黄昏","evidence":"黄昏"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"旧账簿的记录"}],"suggested_location":null,"location_evidence":"王城"}},{"id":"e4","order":4,"title":"打开密室","summary":"打开密室","text":"午夜，钟声响起。Jessica 用银钥匙打开王城的密室。","participants":["jessica"],"location_id":"castle","requires":[[{"scope":"jessica","key":"has_key","value":true}]],"effects":[],"references":[],"important":false,"importance_reason":"","status":"active","locked":false,"scene_details":{"text_hash":"e9c5dff336989d1af0c997ccc605e6813ed5a2977970b39c709d716de46a7c17","time":{"label":"午夜","evidence":"午夜"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"打开密室"}],"location":{"name":"王城","evidence":"王城"}},"location_status":"confirmed","attributes":{"source":"local","text_hash":"e9c5dff336989d1af0c997ccc605e6813ed5a2977970b39c709d716de46a7c17","key_points":[{"kind":"event","point":"午夜，钟声响起。","evidence":"午夜，钟声响起。","keywords":[]},{"kind":"event","point":"Jessica 用银钥匙打开王城的密室。","evidence":"Jessica 用银钥匙打开王城的密室。","keywords":[]}],"keywords":["打开","密室","午夜","钟声","声响","响起","用银","银钥","钥匙","匙打","开王","王城"],"participants":["Jessica"],"location":"王城","time":{"label":"午夜","evidence":"午夜"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"打开密室"}],"suggested_location":null,"location_evidence":"王城"}},{"id":"e5","order":5,"title":"窗边的约定","summary":"窗边的约定","text":"次日清晨，Alice 和猫王在旅店约好，春天一起去看海。","participants":["alice","king"],"location_id":"inn","requires":[],"effects":[],"references":[],"important":false,"importance_reason":"","status":"active","locked":false,"scene_details":{"text_hash":"8194538ec0511071861b771211a8883285aa83705ef874178ed04023bc0f44c8","time":{"label":"次日清晨","evidence":"次日清晨"},"props":[],"location":{"name":"旅店","evidence":"旅店"}},"location_status":"confirmed","attributes":{"source":"local","text_hash":"8194538ec0511071861b771211a8883285aa83705ef874178ed04023bc0f44c8","key_points":[{"kind":"event","point":"次日清晨，Alice 和猫王在旅店约好，春天一起去看海。","evidence":"次日清晨，Alice 和猫王在旅店约好，春天一起去看海。","keywords":[]}],"keywords":["次日","日清","清晨","和猫","旅店","店约","约好","春天","天一","一起","起去","去看"],"participants":["Alice","猫王"],"location":"旅店","time":{"label":"次日清晨","evidence":"次日清晨"},"props":[],"suggested_location":null,"location_evidence":"旅店"}}]},"graph":{"nodes":[{"id":"alice","label":"Alice","type":"character"},{"id":"jessica","label":"Jessica","type":"character"},{"id":"marcus","label":"Marcus","type":"character"},{"id":"king","label":"猫王","type":"character"},{"id":"castle","label":"王城","type":"location"},{"id":"inn","label":"旅店","type":"location"},{"id":"e1","label":"拾到银钥匙","type":"event","order":1,"attributes":{"source":"local","text_hash":"3d6247679ca28b5e8f615779da5fe7791c49c6266275a711d7b2963bb9e43ee9","key_points":[{"kind":"event","point":"清晨，Alice 在王城的窗台上捡到一把银钥匙。","evidence":"清晨，Alice 在王城的窗台上捡到一把银钥匙。","keywords":[]}],"keywords":["银钥","钥匙","清晨","王城","窗台","台上","上捡","捡到","到一"],"participants":["Alice"],"location":"王城","time":{"label":"清晨","evidence":"清晨"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"拾到银钥匙"}],"suggested_location":null,"location_evidence":"王城"},"location_status":"confirmed","important":true,"locked":false,"status":"active"},{"id":"e2","label":"秘密交接","type":"event","order":2,"attributes":{"source":"local","text_hash":"78187866818f589b8cef0266621cd93a1a977e8e1dc78e95de5e0a3c315149cb","key_points":[{"kind":"event","point":"午后，Alice 在旅店把银钥匙交给 Jessica。","evidence":"午后，Alice 在旅店把银钥匙交给 Jessica。","keywords":[]},{"kind":"event","point":"“等钟声响了再开门。”","evidence":"“等钟声响了再开门。”","keywords":[]}],"keywords":["午后","旅店","银钥","钥匙","匙交","交给","等钟","钟声","声响","再开","开门"],"participants":["Alice","Jessica"],"location":"旅店","time":{"label":"午后","evidence":"午后"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"秘密交接"}],"suggested_location":null,"location_evidence":"旅店"},"location_status":"confirmed","important":false,"locked":false,"status":"active"},{"id":"e3","label":"旧账簿的记录","type":"event","order":3,"attributes":{"source":"local","text_hash":"efc7a0b89b315a835140e2a23623fdcd75f045fcb198e6b340f6efa381759a9f","key_points":[{"kind":"event","point":"黄昏，Marcus 在王城翻到一条旧记录，银钥匙曾经属于猫王。","evidence":"黄昏，Marcus 在王城翻到一条旧记录，银钥匙曾经属于猫王。","keywords":[]}],"keywords":["记录","黄昏","王城","城翻","翻到","到一","一条","条旧","旧记","银钥","钥匙","匙曾"],"participants":["Marcus"],"location":"王城","time":{"label":"黄昏","evidence":"黄昏"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"旧账簿的记录"}],"suggested_location":null,"location_evidence":"王城"},"location_status":"confirmed","important":false,"locked":false,"status":"active"},{"id":"e4","label":"打开密室","type":"event","order":4,"attributes":{"source":"local","text_hash":"e9c5dff336989d1af0c997ccc605e6813ed5a2977970b39c709d716de46a7c17","key_points":[{"kind":"event","point":"午夜，钟声响起。","evidence":"午夜，钟声响起。","keywords":[]},{"kind":"event","point":"Jessica 用银钥匙打开王城的密室。","evidence":"Jessica 用银钥匙打开王城的密室。","keywords":[]}],"keywords":["打开","密室","午夜","钟声","声响","响起","用银","银钥","钥匙","匙打","开王","王城"],"participants":["Jessica"],"location":"王城","time":{"label":"午夜","evidence":"午夜"},"props":[{"name":"银钥匙","evidence":"银钥匙","id":"prop_372e7a0da738d7b6","detail":"打开密室"}],"suggested_location":null,"location_evidence":"王城"},"location_status":"confirmed","important":false,"locked":false,"status":"active"},{"id":"e5","label":"窗边的约定","type":"event","order":5,"attributes":{"source":"local","text_hash":"8194538ec0511071861b771211a8883285aa83705ef874178ed04023bc0f44c8","key_points":[{"kind":"event","point":"次日清晨，Alice 和猫王在旅店约好，春天一起去看海。","evidence":"次日清晨，Alice 和猫王在旅店约好，春天一起去看海。","keywords":[]}],"keywords":["次日","日清","清晨","和猫","旅店","店约","约好","春天","天一","一起","起去","去看"],"participants":["Alice","猫王"],"location":"旅店","time":{"label":"次日清晨","evidence":"次日清晨"},"props":[],"suggested_location":null,"location_evidence":"旅店"},"location_status":"confirmed","important":false,"locked":false,"status":"active"},{"id":"prop_372e7a0da738d7b6","label":"银钥匙","type":"prop"}],"edges":[{"source":"alice","target":"e1","type":"participates","weight":0,"id":"edge_0"},{"source":"prop_372e7a0da738d7b6","target":"e1","type":"appears_in","weight":0,"detail":"拾到银钥匙","evidence":"银钥匙","id":"edge_1"},{"source":"castle","target":"e1","type":"located_at","weight":0,"confirmation":"confirmed","id":"edge_2"},{"source":"alice","target":"e2","type":"participates","weight":0,"id":"edge_3"},{"source":"jessica","target":"e2","type":"participates","weight":0,"id":"edge_4"},{"source":"prop_372e7a0da738d7b6","target":"e2","type":"appears_in","weight":0,"detail":"秘密交接","evidence":"银钥匙","id":"edge_5"},{"source":"inn","target":"e2","type":"located_at","weight":0,"confirmation":"confirmed","id":"edge_6"},{"source":"marcus","target":"e3","type":"participates","weight":0,"id":"edge_7"},{"source":"prop_372e7a0da738d7b6","target":"e3","type":"appears_in","weight":0,"detail":"旧账簿的记录","evidence":"银钥匙","id":"edge_8"},{"source":"castle","target":"e3","type":"located_at","weight":0,"confirmation":"confirmed","id":"edge_9"},{"source":"jessica","target":"e4","type":"participates","weight":0,"id":"edge_10"},{"source":"prop_372e7a0da738d7b6","target":"e4","type":"appears_in","weight":0,"detail":"打开密室","evidence":"银钥匙","id":"edge_11"},{"source":"castle","target":"e4","type":"located_at","weight":0,"confirmation":"confirmed","id":"edge_12"},{"source":"alice","target":"e5","type":"participates","weight":0,"id":"edge_13"},{"source":"king","target":"e5","type":"participates","weight":0,"id":"edge_14"},{"source":"inn","target":"e5","type":"located_at","weight":0,"confirmation":"confirmed","id":"edge_15"},{"source":"e1","target":"e2","type":"depends_on","fact":{"scope":"alice","key":"has_key","value":true},"group":0,"weight":0.95,"id":"edge_16"},{"source":"e2","target":"e4","type":"depends_on","fact":{"scope":"jessica","key":"has_key","value":true},"group":0,"weight":0.95,"id":"edge_17"},{"source":"e1","target":"e2","type":"shared_character","weight":0.2,"entities":["alice"],"id":"edge_18"},{"source":"e1","target":"e2","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_19"},{"source":"e1","target":"e3","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_20"},{"source":"e1","target":"e3","type":"shared_location","weight":0.1,"entities":["castle"],"id":"edge_21"},{"source":"e1","target":"e4","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_22"},{"source":"e1","target":"e4","type":"shared_location","weight":0.1,"entities":["castle"],"id":"edge_23"},{"source":"e1","target":"e5","type":"shared_character","weight":0.2,"entities":["alice"],"id":"edge_24"},{"source":"e2","target":"e3","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_25"},{"source":"e2","target":"e4","type":"shared_character","weight":0.2,"entities":["jessica"],"id":"edge_26"},{"source":"e2","target":"e4","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_27"},{"source":"e2","target":"e5","type":"shared_character","weight":0.2,"entities":["alice"],"id":"edge_28"},{"source":"e2","target":"e5","type":"shared_location","weight":0.1,"entities":["inn"],"id":"edge_29"},{"source":"e3","target":"e4","type":"shared_prop","weight":0.45,"entities":["prop_372e7a0da738d7b6"],"names":["银钥匙"],"id":"edge_30"},{"source":"e3","target":"e4","type":"shared_location","weight":0.1,"entities":["castle"],"id":"edge_31"}],"key_events":[{"id":"e1","title":"拾到银钥匙","reason":"后续情节的信息来源","reference_count":0}]},"impacts":[{"event_id":"e1","title":"拾到银钥匙","decision":"target","score":1.0,"mandatory":false,"direction":"target","reasons":[{"type":"direct_edit","changed_fields":["status"]}],"path":[],"remaining_support":[],"baseline":"target"},{"event_id":"e2","title":"秘密交接","decision":"rewrite","score":0.8075,"mandatory":true,"direction":"later","reasons":[{"type":"lost_support","missing":[{"group":0,"alternatives":[{"scope":"alice","key":"has_key","value":true}]}]}],"path":[{"from":"e1","to":"e2","type":"depends_on","weight":0.95,"reverse":false}],"remaining_support":[],"baseline":"candidate"},{"event_id":"e3","title":"旧账簿的记录","decision":"review","score":0.3825,"mandatory":false,"direction":"later","reasons":[],"path":[{"from":"e1","to":"e3","type":"shared_prop","names":["银钥匙"],"weight":0.45,"reverse":false}],"remaining_support":[],"baseline":"preserve"},{"event_id":"e4","title":"打开密室","decision":"rewrite","score":0.652056,"mandatory":true,"direction":"later","reasons":[{"type":"lost_support","missing":[{"group":0,"alternatives":[{"scope":"jessica","key":"has_key","value":true}]}]}],"path":[{"from":"e1","to":"e2","type":"depends_on","weight":0.95,"reverse":false},{"from":"e2","to":"e4","type":"depends_on","weight":0.95,"reverse":false}],"remaining_support":[],"baseline":"preserve"},{"event_id":"e5","title":"窗边的约定","decision":"preserve","score":0.17,"mandatory":false,"direction":"later","reasons":[],"path":[{"from":"e1","to":"e5","type":"shared_character","weight":0.2,"reverse":false}],"remaining_support":[],"baseline":"candidate"}]};
+// The example uses the engine's actual decisions, computed at build time.
+// There is no API client or workspace storage in the offline file.
+let active='e1', changed=false;
+const reasons={
+  e1:'假设 Alice 没有捡到钥匙。她接下来还能把钥匙交给谁？',
+  e2:'Alice 没有得到钥匙，这里就不能写她把钥匙交给 Jessica。',
+  e3:'旧账簿提到了同一把钥匙，但记录早已存在。可以核对这条线索，无需强制改写。',
+  e4:'这里没有 Alice，但 Jessica 的钥匙来自上一次交接。交接不成立，开门的情节也要改。',
+  e5:'Alice 也在这里出场，但看海的约定与钥匙无关。这段可以保留。'
+};
+function preview(){
+  $('storyTitle').textContent=demo.story.title;
+  $('versionLabel').textContent=changed?'影响预览':'原故事';
+  $('impactDemo').textContent=changed?'返回原故事':'试试取消 Beat 1';
+  $('impactDemo').setAttribute('aria-pressed',String(changed));
+  $('notice').textContent=changed?
+    '假如 Alice 没捡到钥匙，交接和开门都要改。点选橙色事件看原因，原文仅供对照。':
+    '点选角色下的 Beat 或图中的事件，查看谁在场、时间和道具。再试试取消第一段。';
+  drawWorkspace(demo.story,demo.graph,active,changed?demo.impacts:null,{
+    pick(id){
+      active=id;
+      preview();
+      revealActiveBeat();
+      $('selection').scrollIntoView({block:'nearest'});
+    },
+    prop(name){
+      const rows=demo.story.events.filter(e=>e.attributes.props.some(p=>p.name===name));
+      $('notice').textContent=name+' 出现在 Beat '+rows.map(e=>e.order).join('、')+'。点击这些事件，可查看它的去向。';
+    }
+  });
+  const decision=demo.impacts.find(row=>row.event_id===active).decision;
+  $('explanation').textContent=changed?names[decision]+' · '+reasons[active]:'';
+}
+$('impactDemo').addEventListener('click',()=>{
+  changed=!changed;
+  active=changed?'e2':'e1';
+  preview();
+  revealActiveBeat();
+  $('selection').scrollIntoView({block:'nearest'});
+});
+$('resetDemo').addEventListener('click',()=>{
+  active='e1';changed=false;
+  $('showEntities').checked=true;
+  preview();revealActiveBeat();
+});
+$('showEntities').addEventListener('change',preview);
+matchMedia('(max-width:640px)').addEventListener('change',preview);
+preview();
+</script>
+</body>
+</html>

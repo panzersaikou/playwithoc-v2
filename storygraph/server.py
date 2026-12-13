@@ -46,7 +46,7 @@ def make_handler(service, token):
                 parts = path.strip("/").split("/")
                 if len(parts)==3 and parts[:2]==["api","projects"]:
                     return self.send_json(service.workspace(parts[2]))
-                if path in ("/","/app.js","/style.css"):
+                if path in ("/","/app.js","/view.js","/style.css"):
                     file = ROOT / "web" / ({"/":"index.html"}.get(path,path.lstrip("/")))
                     body = file.read_bytes()
                     self.send_response(200)
