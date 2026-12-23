@@ -1,5 +1,13 @@
 # PlayWithOC v2 · 故事写作与事件图
 
+**[当前进展与实验目标](experiments/README.md)** · [45 条语义样本](experiments/injection.txt) · [模型对照脚本](experiments/direct.py)
+
+PlayWithOC 帮作者回答一个问题：改掉一段剧情，后面哪些地方也得改？模型提取事件和条件，本地程序沿依赖关系找出受影响的段落，作者决定如何修订。
+
+**下一步想验证**　轻量模型配合事件图，能否明显超过同一模型直接阅读原文，并以更低的总费用接近 GPT-6.3 Astra？小模型尚未实测。此前 Astra 短片段预实验中，研究流程答对 44/45，直接调用答对 42/45，前者消耗约 5.12 倍 token。
+
+## 体验当前工作区
+
 **[下载离线互动示例](https://github.com/panzersaikou/playwithoc-v2/raw/refs/heads/main/docs/PlayWithOC-Preview.html)** · [写作页截图](docs/PlayWithOC-Authoring.jpg) · [事件图截图](docs/PlayWithOC-Graph.jpg)
 
 用浏览器打开下载的 HTML，点「试试取消 Beat 1」，再点选「打开密室」。示例使用虚构的《王城的银钥匙》，包含预先算好的影响结果，不需要登录、模型或数据库。可以直接转发这一个文件。
