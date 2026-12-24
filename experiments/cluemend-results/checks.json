@@ -1,0 +1,154 @@
+{
+  "description": "Synthetic deterministic calls, costs fixed to 1 for tie order. All measurements here are logic checks, not model or cost estimates.",
+  "beats": [
+    {
+      "id": "1",
+      "text": "Mira takes both keys."
+    },
+    {
+      "id": "2",
+      "text": "Either key opens the gate. Mira opens it."
+    },
+    {
+      "id": "3",
+      "text": "Both keys are required to open the chest. Mira opens it."
+    },
+    {
+      "id": "4",
+      "text": "Only the left key opens the drawer. Mira opens it."
+    }
+  ],
+  "edit": {
+    "id": "1",
+    "text": "Mira takes exactly one of the two keys."
+  },
+  "results": {
+    "inherit": {
+      "labels": {
+        "2": "PRESERVE",
+        "3": "PRESERVE",
+        "4": "REVIEW"
+      },
+      "checks": [],
+      "options": [],
+      "feasible": 2,
+      "unchanged_new_losses": []
+    },
+    "one_check": {
+      "labels": {
+        "2": "PRESERVE",
+        "3": "PRESERVE",
+        "4": "REVIEW"
+      },
+      "checks": [
+        {
+          "beat": "2",
+          "claim": "open",
+          "tokens": 1,
+          "reach": [
+            "2"
+          ],
+          "status": "confirmed",
+          "anchor": {
+            "start": 0,
+            "end": 41,
+            "quote": "Either key opens the gate. Mira opens it."
+          }
+        }
+      ],
+      "options": [],
+      "feasible": 2,
+      "unchanged_new_losses": []
+    },
+    "two_checks": {
+      "labels": {
+        "2": "PRESERVE",
+        "3": "REPAIR",
+        "4": "REVIEW"
+      },
+      "checks": [
+        {
+          "beat": "2",
+          "claim": "open",
+          "tokens": 1,
+          "reach": [
+            "2"
+          ],
+          "status": "confirmed",
+          "anchor": {
+            "start": 0,
+            "end": 41,
+            "quote": "Either key opens the gate. Mira opens it."
+          }
+        },
+        {
+          "beat": "3",
+          "claim": "open",
+          "tokens": 1,
+          "reach": [
+            "3"
+          ],
+          "status": "correction_proposed",
+          "anchor": {
+            "start": 0,
+            "end": 56,
+            "quote": "Both keys are required to open the chest. Mira opens it."
+          }
+        }
+      ],
+      "options": [],
+      "feasible": 2,
+      "unchanged_new_losses": []
+    },
+    "rebuild": {
+      "labels": {
+        "2": "PRESERVE",
+        "3": "REPAIR",
+        "4": "REVIEW"
+      },
+      "checks": [],
+      "options": [],
+      "feasible": 2,
+      "unchanged_new_losses": []
+    },
+    "spurious": {
+      "labels": {
+        "2": "REVIEW",
+        "3": "REPAIR",
+        "4": "REVIEW"
+      },
+      "checks": [],
+      "options": [],
+      "feasible": 3,
+      "unchanged_new_losses": []
+    },
+    "restrict": {
+      "labels": {
+        "2": "PRESERVE",
+        "3": "REPAIR",
+        "4": "REVIEW"
+      },
+      "checks": [],
+      "options": [
+        {
+          "key": "after:key",
+          "status": "restricted",
+          "evidence": [
+            {
+              "option": "N",
+              "reason": "Exactly one excludes taking neither.",
+              "evidence": 0,
+              "anchor": {
+                "start": 11,
+                "end": 22,
+                "quote": "exactly one"
+              }
+            }
+          ]
+        }
+      ],
+      "feasible": 2,
+      "unchanged_new_losses": []
+    }
+  }
+}

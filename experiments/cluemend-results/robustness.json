@@ -1,0 +1,853 @@
+{
+  "protocol": "Fixed structured dev evidence. Drop complete prerequisite groups on both sides of all edits, sampled by (beat,claim,group) without replacement per story. Round per story. Repeated masks are NOT independent stories.",
+  "population": {
+    "dev_A": 7,
+    "dev_B": 7
+  },
+  "means": {
+    "0": {
+      "total": 108,
+      "complete": 108,
+      "correct": 108,
+      "missed_repair": 0,
+      "wrong_definitive": 0
+    },
+    "25": {
+      "total": 108,
+      "complete": 108,
+      "correct": 99.66666666666667,
+      "missed_repair": 3.6666666666666665,
+      "wrong_definitive": 7
+    },
+    "50": {
+      "total": 108,
+      "complete": 108,
+      "correct": 92,
+      "missed_repair": 6.666666666666667,
+      "wrong_definitive": 14.666666666666666
+    }
+  },
+  "runs": [
+    {
+      "seed": 17,
+      "percent": 0,
+      "removed": {
+        "dev_A": [],
+        "dev_B": []
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 108,
+        "missed_repair": 0,
+        "wrong_definitive": 0
+      },
+      "errors": []
+    },
+    {
+      "seed": 17,
+      "percent": 25,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "5",
+            "camera",
+            "g0"
+          ]
+        ],
+        "dev_B": [
+          [
+            "10",
+            "gift",
+            "requires"
+          ],
+          [
+            "8",
+            "portrait",
+            "requires"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 101,
+        "missed_repair": 2,
+        "wrong_definitive": 7
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          2,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "8",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "10",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ]
+      ]
+    },
+    {
+      "seed": 17,
+      "percent": 50,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "5",
+            "camera",
+            "g0"
+          ],
+          [
+            "4",
+            "safe",
+            "g1"
+          ],
+          [
+            "9",
+            "credit",
+            "origin"
+          ]
+        ],
+        "dev_B": [
+          [
+            "10",
+            "gift",
+            "requires"
+          ],
+          [
+            "8",
+            "portrait",
+            "requires"
+          ],
+          [
+            "3",
+            "ledger",
+            "origin"
+          ],
+          [
+            "4",
+            "deer",
+            "thread"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 92,
+        "missed_repair": 5,
+        "wrong_definitive": 14
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          1,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          2,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          2,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "9",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          4,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          5,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          1,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "8",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "10",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          5,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ]
+      ]
+    },
+    {
+      "seed": 53,
+      "percent": 25,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "4",
+            "safe",
+            "g0"
+          ]
+        ],
+        "dev_B": [
+          [
+            "6",
+            "voucher",
+            "requires"
+          ],
+          [
+            "10",
+            "gift",
+            "requires"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 100,
+        "missed_repair": 3,
+        "wrong_definitive": 6
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          2,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_B",
+          2,
+          "6",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "8",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "10",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "6",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ]
+      ]
+    },
+    {
+      "seed": 53,
+      "percent": 50,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "4",
+            "safe",
+            "g0"
+          ],
+          [
+            "5",
+            "camera",
+            "g0"
+          ],
+          [
+            "9",
+            "credit",
+            "origin"
+          ]
+        ],
+        "dev_B": [
+          [
+            "6",
+            "voucher",
+            "requires"
+          ],
+          [
+            "10",
+            "gift",
+            "requires"
+          ],
+          [
+            "8",
+            "portrait",
+            "requires"
+          ],
+          [
+            "3",
+            "ledger",
+            "origin"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 90,
+        "missed_repair": 6,
+        "wrong_definitive": 16
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          1,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          2,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          2,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "5",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "9",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          4,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          5,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          1,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "6",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "8",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "10",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "6",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          5,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ]
+      ]
+    },
+    {
+      "seed": 101,
+      "percent": 25,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "4",
+            "safe",
+            "g0"
+          ]
+        ],
+        "dev_B": [
+          [
+            "4",
+            "embroider",
+            "thread"
+          ],
+          [
+            "3",
+            "ledger",
+            "origin"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 98,
+        "missed_repair": 6,
+        "wrong_definitive": 8
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_A",
+          2,
+          "4",
+          "REPAIR",
+          "REVIEW"
+        ],
+        [
+          "dev_B",
+          1,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "4",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "6",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          5,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ]
+      ]
+    },
+    {
+      "seed": 101,
+      "percent": 50,
+      "removed": {
+        "dev_A": [
+          [
+            "7",
+            "copy",
+            "source"
+          ],
+          [
+            "4",
+            "safe",
+            "g0"
+          ],
+          [
+            "9",
+            "credit",
+            "origin"
+          ],
+          [
+            "4",
+            "safe",
+            "g1"
+          ]
+        ],
+        "dev_B": [
+          [
+            "4",
+            "embroider",
+            "thread"
+          ],
+          [
+            "3",
+            "ledger",
+            "origin"
+          ],
+          [
+            "4",
+            "crane",
+            "thread"
+          ],
+          [
+            "4",
+            "deer",
+            "thread"
+          ]
+        ]
+      },
+      "counts": {
+        "total": 108,
+        "complete": 108,
+        "correct": 94,
+        "missed_repair": 9,
+        "wrong_definitive": 14
+      },
+      "errors": [
+        [
+          "dev_A",
+          1,
+          "4",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          2,
+          "4",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "4",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          3,
+          "9",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          4,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_A",
+          5,
+          "9",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          1,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          2,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "3",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "4",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "6",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "8",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          4,
+          "10",
+          "REPAIR",
+          "PRESERVE"
+        ],
+        [
+          "dev_B",
+          5,
+          "3",
+          "REVIEW",
+          "PRESERVE"
+        ]
+      ]
+    }
+  ]
+}

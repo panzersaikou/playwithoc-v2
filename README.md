@@ -1,5 +1,9 @@
 # PlayWithOC v2 · 故事写作与事件图
 
+**[Cluemend v3.0 / v3.1 研究入口](docs/CLUEMEND.md)** · [受控实验结果与正式评测方案](experiments/CLUEMEND.md)
+
+研究版在最后一次接受的稿件上预测修订范围，分别记录需要重新理解和需要修改的段落。现有网页仍使用 v2.3。以下为原版应用与前期研究背景。
+
 **[当前进展与实验目标](experiments/README.md)** · [45 条语义样本](experiments/injection.txt) · [模型对照脚本](experiments/direct.py)
 
 PlayWithOC 帮作者回答一个问题：改掉一段剧情，后面哪些地方也得改？模型提取事件和条件，本地程序沿依赖关系找出受影响的段落，作者决定如何修订。

@@ -1,0 +1,151 @@
+{
+  "scope": "Hand-specified development trajectories, NOT a model benchmark",
+  "input_digest": "248d93633d26ff1958f3ca5c53d0a68504c4bfed8f4f8ec58a1bda2d00f9bf96",
+  "n": 108,
+  "full": {
+    "predictions": {
+      "PRESERVE": 87,
+      "REPAIR": 10,
+      "REVIEW": 11
+    },
+    "missing_rows": 0,
+    "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+    },
+    "macro_f1": 1.0,
+    "coverage": 1.0,
+    "turn_exact_match": 1.0,
+    "repair_recall": 1.0,
+    "alerts_per_100": 19.444444444444443,
+    "false_blocks_per_100": 0.0,
+    "repair_to_preserve_count": 0,
+    "repair_to_preserve_rate": 0.0,
+    "warnings": [],
+    "old_only_repair_rate": 0.0,
+    "far_repair_recall": 1.0,
+    "wrong": [],
+    "initial_records": 20,
+    "refreshed_records": 120,
+    "reused_records": 0,
+    "reuse_disagrees_with_full": []
+  },
+  "target_only": {
+    "predictions": {
+      "PRESERVE": 81,
+      "REPAIR": 12,
+      "REVIEW": 15
+    },
+    "missing_rows": 0,
+    "f1": {
+      "REPAIR": 0.9090909090909091,
+      "REVIEW": 0.8461538461538461,
+      "PRESERVE": 0.9642857142857143
+    },
+    "macro_f1": 0.9065101565101564,
+    "coverage": 1.0,
+    "turn_exact_match": 0.75,
+    "repair_recall": 1.0,
+    "alerts_per_100": 25.0,
+    "false_blocks_per_100": 5.555555555555555,
+    "repair_to_preserve_count": 0,
+    "repair_to_preserve_rate": 0.0,
+    "warnings": [],
+    "old_only_repair_rate": 0.0,
+    "far_repair_recall": 1.0,
+    "wrong": [
+      [
+        "dev_A",
+        "3",
+        "7",
+        "PRESERVE",
+        "REPAIR"
+      ],
+      [
+        "dev_A",
+        "3",
+        "8",
+        "PRESERVE",
+        "REPAIR"
+      ],
+      [
+        "dev_A",
+        "4",
+        "7",
+        "PRESERVE",
+        "REVIEW"
+      ],
+      [
+        "dev_A",
+        "4",
+        "8",
+        "PRESERVE",
+        "REVIEW"
+      ],
+      [
+        "dev_A",
+        "5",
+        "7",
+        "PRESERVE",
+        "REVIEW"
+      ],
+      [
+        "dev_A",
+        "5",
+        "8",
+        "PRESERVE",
+        "REVIEW"
+      ]
+    ],
+    "initial_records": 20,
+    "refreshed_records": 12,
+    "reused_records": 108,
+    "reuse_disagrees_with_full": [
+      [
+        "dev_A",
+        3,
+        "7"
+      ],
+      [
+        "dev_A",
+        4,
+        "7"
+      ],
+      [
+        "dev_A",
+        5,
+        "7"
+      ]
+    ]
+  },
+  "incremental": {
+    "predictions": {
+      "PRESERVE": 87,
+      "REPAIR": 10,
+      "REVIEW": 11
+    },
+    "missing_rows": 0,
+    "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+    },
+    "macro_f1": 1.0,
+    "coverage": 1.0,
+    "turn_exact_match": 1.0,
+    "repair_recall": 1.0,
+    "alerts_per_100": 19.444444444444443,
+    "false_blocks_per_100": 0.0,
+    "repair_to_preserve_count": 0,
+    "repair_to_preserve_rate": 0.0,
+    "warnings": [],
+    "old_only_repair_rate": 0.0,
+    "far_repair_recall": 1.0,
+    "wrong": [],
+    "initial_records": 20,
+    "refreshed_records": 14,
+    "reused_records": 106,
+    "reuse_disagrees_with_full": []
+  }
+}

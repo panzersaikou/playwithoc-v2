@@ -1,0 +1,2501 @@
+{
+  "description": "合成最小对照。手工给定证据，仅测符号判定。无模型调用，未作独立人工盲标。",
+  "design": "两次替换分别从同一父稿出发。每组只评分同一非目标段。Single-reading 按选项 ID 字典序取首个全局可行读法对。",
+  "metrics": "PairAcc 要求同对两题均正确。未完成算错。false_preserve 计错放行为 PRESERVE 的题，both_preserve 计两次都放行且有错误的对。改对与改错以该方法切换至 Full 后的整对正误计。",
+  "summary": {
+    "Full": {
+      "pair_acc": 1.0,
+      "pairs_correct": 6,
+      "pairs_total": 6,
+      "correct": 12,
+      "n": 12,
+      "invalid": 0,
+      "false_preserve": 0,
+      "false_preserve_denominator": 8,
+      "both_preserve": 0,
+      "wrong_to_right_with_full": [],
+      "right_to_wrong_with_full": []
+    },
+    "No-source": {
+      "pair_acc": 0.8333333333333334,
+      "pairs_correct": 5,
+      "pairs_total": 6,
+      "correct": 11,
+      "n": 12,
+      "invalid": 0,
+      "false_preserve": 1,
+      "false_preserve_denominator": 8,
+      "both_preserve": 1,
+      "wrong_to_right_with_full": [
+        "source"
+      ],
+      "right_to_wrong_with_full": []
+    },
+    "Single-reading": {
+      "pair_acc": 0.6666666666666666,
+      "pairs_correct": 4,
+      "pairs_total": 6,
+      "correct": 10,
+      "n": 12,
+      "invalid": 0,
+      "false_preserve": 1,
+      "false_preserve_denominator": 8,
+      "both_preserve": 0,
+      "wrong_to_right_with_full": [
+        "perspective",
+        "ambiguity"
+      ],
+      "right_to_wrong_with_full": []
+    }
+  },
+  "pairs": [
+    {
+      "story": "chain",
+      "target": "b1",
+      "observed": "b4",
+      "parent": {
+        "story_id": "chain",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "林遥在抽奖会上领到了一张可以兑换船票的蓝色奖券。"
+          },
+          {
+            "id": "b2",
+            "text": "林遥用手里的奖券换得一张船票。"
+          },
+          {
+            "id": "b3",
+            "text": "凭换来的船票，林遥登上了渡轮。"
+          },
+          {
+            "id": "b4",
+            "text": "林遥站在渡轮甲板上给岸边的父亲挥手。"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 24,
+                  "quote": "林遥在抽奖会上领到了一张可以兑换船票的蓝色奖券。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "coupon",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 15,
+                  "quote": "林遥用手里的奖券换得一张船票。"
+                },
+                "requires": {
+                  "payment": [
+                    {
+                      "scope": "world",
+                      "key": "coupon",
+                      "value": true
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "ticket",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "b3": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 15,
+                  "quote": "凭换来的船票，林遥登上了渡轮。"
+                },
+                "requires": {
+                  "admission": [
+                    {
+                      "scope": "world",
+                      "key": "ticket",
+                      "value": true
+                    }
+                  ]
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "aboard",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "b4": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "林遥站在渡轮甲板上给岸边的父亲挥手。"
+                },
+                "requires": {
+                  "place": [
+                    {
+                      "scope": "world",
+                      "key": "aboard",
+                      "value": true
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "林遥在抽奖会上只抽到一盒茶叶，没领到奖券。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 21,
+                  "quote": "林遥在抽奖会上只抽到一盒茶叶，没领到奖券。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "coupon",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "place"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "place"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "place"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REPAIR",
+          "reason": "失去奖券，换票和登船先后失去支持，无法从甲板挥手。"
+        },
+        {
+          "version": "B",
+          "replacement": "林遥在抽奖会上领到了一张可以兑换船票的红色奖券。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 24,
+                  "quote": "林遥在抽奖会上领到了一张可以兑换船票的红色奖券。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "coupon",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "place": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "PRESERVE",
+          "reason": "换票不限定奖券颜色，三条依赖均保留。"
+        }
+      ]
+    },
+    {
+      "story": "source",
+      "target": "b2",
+      "observed": "b3",
+      "parent": {
+        "story_id": "source",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "纪岚在告示上读到，义仓初八开仓。"
+          },
+          {
+            "id": "b2",
+            "text": "掌柜的来信也向纪岚证实，义仓初八开仓。"
+          },
+          {
+            "id": "b3",
+            "text": "纪岚如实写道：“掌柜在信里说，初八开仓。”"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 16,
+                  "quote": "纪岚在告示上读到，义仓初八开仓。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "opening",
+                    "value": "初八"
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 19,
+                  "quote": "掌柜的来信也向纪岚证实，义仓初八开仓。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "opening",
+                    "value": "初八"
+                  }
+                ]
+              }
+            ]
+          },
+          "b3": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 21,
+                  "quote": "纪岚如实写道：“掌柜在信里说，初八开仓。”"
+                },
+                "requires": {
+                  "attribution": [
+                    {
+                      "scope": "world",
+                      "key": "opening",
+                      "value": "初八",
+                      "source": [
+                        "b2",
+                        "event"
+                      ]
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "掌柜在来信末尾补了一行，义仓初八开仓。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 19,
+                  "quote": "掌柜在来信末尾补了一行，义仓初八开仓。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "opening",
+                    "value": "初八"
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "PRESERVE",
+          "reason": "信件仍提及初八。"
+        },
+        {
+          "version": "B",
+          "replacement": "掌柜的来信只谈了米价，没提开仓日期。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "掌柜的来信只谈了米价，没提开仓日期。"
+                },
+                "requires": {},
+                "effects": []
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "attribution"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "attribution"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "attribution": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "attribution": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REPAIR",
+          "reason": "告示也写了初八，却无法证明掌柜在信里说过。"
+        }
+      ]
+    },
+    {
+      "story": "perspective",
+      "target": "b2",
+      "observed": "b3",
+      "parent": {
+        "story_id": "perspective",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "老地图一直藏在东楼。"
+          },
+          {
+            "id": "b2",
+            "text": "沈竹确信地图在东楼。"
+          },
+          {
+            "id": "b3",
+            "text": "沈竹把自己认定的藏图地点如实写成了东楼。"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 10,
+                  "quote": "老地图一直藏在东楼。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "atlas",
+                    "value": "东楼"
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 10,
+                  "quote": "沈竹确信地图在东楼。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "沈竹",
+                    "key": "atlas",
+                    "value": "东楼"
+                  }
+                ]
+              }
+            ]
+          },
+          "b3": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 20,
+                  "quote": "沈竹把自己认定的藏图地点如实写成了东楼。"
+                },
+                "requires": {
+                  "belief": [
+                    {
+                      "scope": "沈竹",
+                      "key": "atlas",
+                      "value": "东楼"
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "沈竹已认准东楼和西楼中的一处，旁人却不知道她认准了哪一处。",
+          "record": {
+            "choices": [
+              {
+                "id": "belief",
+                "anchor": {
+                  "start": 0,
+                  "end": 29,
+                  "quote": "沈竹已认准东楼和西楼中的一处，旁人却不知道她认准了哪一处。"
+                },
+                "options": {
+                  "a": "沈竹认定西楼",
+                  "b": "沈竹认定东楼"
+                }
+              }
+            ],
+            "claims": [
+              {
+                "id": "a",
+                "anchor": {
+                  "start": 0,
+                  "end": 29,
+                  "quote": "沈竹已认准东楼和西楼中的一处，旁人却不知道她认准了哪一处。"
+                },
+                "when": {
+                  "belief": "a"
+                },
+                "effects": [
+                  {
+                    "scope": "沈竹",
+                    "key": "atlas",
+                    "value": "西楼"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "anchor": {
+                  "start": 0,
+                  "end": 29,
+                  "quote": "沈竹已认准东楼和西楼中的一处，旁人却不知道她认准了哪一处。"
+                },
+                "when": {
+                  "belief": "b"
+                },
+                "effects": [
+                  {
+                    "scope": "沈竹",
+                    "key": "atlas",
+                    "value": "东楼"
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REVIEW",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {
+                      "after:belief": "a"
+                    },
+                    "lost_groups": {
+                      "event": [
+                        "belief"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          false
+                        ]
+                      }
+                    }
+                  },
+                  "supported": {
+                    "witness": {
+                      "after:belief": "b"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:belief"
+                ]
+              }
+            },
+            "No-source": {
+              "label": "REVIEW",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {
+                      "after:belief": "a"
+                    },
+                    "lost_groups": {
+                      "event": [
+                        "belief"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          false
+                        ]
+                      }
+                    }
+                  },
+                  "supported": {
+                    "witness": {
+                      "after:belief": "b"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:belief"
+                ]
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {
+                      "after:belief": "a"
+                    },
+                    "lost_groups": {
+                      "event": [
+                        "belief"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:belief"
+                ]
+              }
+            }
+          },
+          "gold": "REVIEW",
+          "reason": "东楼是实情，但沈竹可能相信西楼，只有一条读法支持记录。"
+        },
+        {
+          "version": "B",
+          "replacement": "沈竹从未去过藏图处，却始终相信地图在东楼。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 21,
+                  "quote": "沈竹从未去过藏图处，却始终相信地图在东楼。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "沈竹",
+                    "key": "atlas",
+                    "value": "东楼"
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "belief": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "PRESERVE",
+          "reason": "未亲自到场不妨碍相信东楼。"
+        }
+      ]
+    },
+    {
+      "story": "alternative",
+      "target": "b1",
+      "observed": "b2",
+      "parent": {
+        "story_id": "alternative",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "来参展的苏桃同时带着邀请函和记者证。"
+          },
+          {
+            "id": "b2",
+            "text": "展厅凭邀请函或记者证任选其一入场。苏桃出示了有效凭证，进了展厅。"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "来参展的苏桃同时带着邀请函和记者证。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "letter",
+                    "value": true
+                  },
+                  {
+                    "scope": "world",
+                    "key": "badge",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 32,
+                  "quote": "展厅凭邀请函或记者证任选其一入场。苏桃出示了有效凭证，进了展厅。"
+                },
+                "requires": {
+                  "access": [
+                    {
+                      "scope": "world",
+                      "key": "letter",
+                      "value": true
+                    },
+                    {
+                      "scope": "world",
+                      "key": "badge",
+                      "value": true
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "来参展的苏桃把邀请函和记者证都忘在了家里。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 21,
+                  "quote": "来参展的苏桃把邀请函和记者证都忘在了家里。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "letter",
+                    "value": false
+                  },
+                  {
+                    "scope": "world",
+                    "key": "badge",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "access"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          false,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "access"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          false,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "access"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          false,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REPAIR",
+          "reason": "两件证件均不在身边。"
+        },
+        {
+          "version": "B",
+          "replacement": "来参展的苏桃只带了邀请函和记者证中的一件，隔着包看不出是哪件。",
+          "record": {
+            "choices": [
+              {
+                "id": "document",
+                "anchor": {
+                  "start": 0,
+                  "end": 31,
+                  "quote": "来参展的苏桃只带了邀请函和记者证中的一件，隔着包看不出是哪件。"
+                },
+                "options": {
+                  "invitation": "只带邀请函",
+                  "press": "只带记者证"
+                }
+              }
+            ],
+            "claims": [
+              {
+                "id": "invitation",
+                "anchor": {
+                  "start": 0,
+                  "end": 31,
+                  "quote": "来参展的苏桃只带了邀请函和记者证中的一件，隔着包看不出是哪件。"
+                },
+                "when": {
+                  "document": "invitation"
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "letter",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "press",
+                "anchor": {
+                  "start": 0,
+                  "end": 31,
+                  "quote": "来参展的苏桃只带了邀请函和记者证中的一件，隔着包看不出是哪件。"
+                },
+                "when": {
+                  "document": "press"
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "badge",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "PRESERVE",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:document": "invitation"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          true,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:document"
+                ]
+              }
+            },
+            "No-source": {
+              "label": "PRESERVE",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:document": "invitation"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          true,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:document"
+                ]
+              }
+            },
+            "Single-reading": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:document": "invitation"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "access": [
+                          true,
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "access": [
+                          true,
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:document"
+                ]
+              }
+            }
+          },
+          "gold": "PRESERVE",
+          "reason": "证件身份未定，但每种读法都满足入场条件。"
+        }
+      ]
+    },
+    {
+      "story": "old_loss",
+      "target": "b2",
+      "observed": "b3",
+      "parent": {
+        "story_id": "old_loss",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "截至交稿，主编始终没在付印单上签字。"
+          },
+          {
+            "id": "b2",
+            "text": "画家在交稿前给了有效的印刷授权。"
+          },
+          {
+            "id": "b3",
+            "text": "印厂规定主编签字和画家授权缺一不可。付印单满足了这两项条件。"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "截至交稿，主编始终没在付印单上签字。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "signed",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 16,
+                  "quote": "画家在交稿前给了有效的印刷授权。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "license",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "b3": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 30,
+                  "quote": "印厂规定主编签字和画家授权缺一不可。付印单满足了这两项条件。"
+                },
+                "requires": {
+                  "approval": [
+                    {
+                      "scope": "world",
+                      "key": "signed",
+                      "value": true
+                    }
+                  ],
+                  "permission": [
+                    {
+                      "scope": "world",
+                      "key": "license",
+                      "value": true
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "画家提前一周给出了有效的印刷授权。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 17,
+                  "quote": "画家提前一周给出了有效的印刷授权。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "license",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REVIEW",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": false,
+                "old_only": true,
+                "examples": {
+                  "unsupported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "REVIEW",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": false,
+                "old_only": true,
+                "examples": {
+                  "unsupported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REVIEW",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": false,
+                "old_only": true,
+                "examples": {
+                  "unsupported": {
+                    "witness": {},
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REVIEW",
+          "reason": "签字本就缺失，授权仍有效，未新增损失。"
+        },
+        {
+          "version": "B",
+          "replacement": "画家拒绝了印刷授权的请求。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 13,
+                  "quote": "画家拒绝了印刷授权的请求。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "license",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "permission"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "permission"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "permission"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "approval": [
+                          false
+                        ],
+                        "permission": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REPAIR",
+          "reason": "旧缺陷仍在，另外失去原本有效的授权。"
+        }
+      ]
+    },
+    {
+      "story": "ambiguity",
+      "target": "b1",
+      "observed": "b2",
+      "parent": {
+        "story_id": "ambiguity",
+        "version": "parent",
+        "beats": [
+          {
+            "id": "b1",
+            "text": "陶坊昨天只烧成一只杯子，施的是青釉。"
+          },
+          {
+            "id": "b2",
+            "text": "师傅把昨天烧成的那只青釉杯送去参展。"
+          }
+        ],
+        "records": {
+          "b1": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "陶坊昨天只烧成一只杯子，施的是青釉。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "glaze",
+                    "value": "青"
+                  }
+                ]
+              }
+            ]
+          },
+          "b2": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "师傅把昨天烧成的那只青釉杯送去参展。"
+                },
+                "requires": {
+                  "glaze": [
+                    {
+                      "scope": "world",
+                      "key": "glaze",
+                      "value": "青"
+                    }
+                  ]
+                },
+                "effects": []
+              }
+            ]
+          }
+        }
+      },
+      "edits": [
+        {
+          "version": "A",
+          "replacement": "陶坊昨天只烧成一只杯子，施的是白釉。",
+          "record": {
+            "claims": [
+              {
+                "id": "event",
+                "anchor": {
+                  "start": 0,
+                  "end": 18,
+                  "quote": "陶坊昨天只烧成一只杯子，施的是白釉。"
+                },
+                "requires": {},
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "glaze",
+                    "value": "白"
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "glaze"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "No-source": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "glaze"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            },
+            "Single-reading": {
+              "label": "REPAIR",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": true,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "loss": {
+                    "witness": {},
+                    "lost_groups": {
+                      "event": [
+                        "glaze"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": []
+              }
+            }
+          },
+          "gold": "REPAIR",
+          "reason": "只烧成白釉杯，不再有可供参展的青釉杯。"
+        },
+        {
+          "version": "B",
+          "replacement": "陶坊昨天只烧成一只杯子。釉色一栏洇了墨，只知道是青釉或白釉。",
+          "record": {
+            "choices": [
+              {
+                "id": "glaze",
+                "anchor": {
+                  "start": 0,
+                  "end": 30,
+                  "quote": "陶坊昨天只烧成一只杯子。釉色一栏洇了墨，只知道是青釉或白釉。"
+                },
+                "options": {
+                  "celadon": "青釉",
+                  "white": "白釉"
+                }
+              }
+            ],
+            "claims": [
+              {
+                "id": "celadon",
+                "anchor": {
+                  "start": 0,
+                  "end": 30,
+                  "quote": "陶坊昨天只烧成一只杯子。釉色一栏洇了墨，只知道是青釉或白釉。"
+                },
+                "when": {
+                  "glaze": "celadon"
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "glaze",
+                    "value": "青"
+                  }
+                ]
+              },
+              {
+                "id": "white",
+                "anchor": {
+                  "start": 0,
+                  "end": 30,
+                  "quote": "陶坊昨天只烧成一只杯子。釉色一栏洇了墨，只知道是青釉或白釉。"
+                },
+                "when": {
+                  "glaze": "white"
+                },
+                "effects": [
+                  {
+                    "scope": "world",
+                    "key": "glaze",
+                    "value": "白"
+                  }
+                ]
+              }
+            ]
+          },
+          "outputs": {
+            "Full": {
+              "label": "REVIEW",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:glaze": "celadon"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    }
+                  },
+                  "loss": {
+                    "witness": {
+                      "after:glaze": "white"
+                    },
+                    "lost_groups": {
+                      "event": [
+                        "glaze"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:glaze"
+                ]
+              }
+            },
+            "No-source": {
+              "label": "REVIEW",
+              "worlds": 2,
+              "evidence": {
+                "complete": true,
+                "rows": 2,
+                "loss_pairs": 1,
+                "unsupported_pairs": 1,
+                "necessary": false,
+                "possible": true,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:glaze": "celadon"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    }
+                  },
+                  "loss": {
+                    "witness": {
+                      "after:glaze": "white"
+                    },
+                    "lost_groups": {
+                      "event": [
+                        "glaze"
+                      ]
+                    },
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          false
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:glaze"
+                ]
+              }
+            },
+            "Single-reading": {
+              "label": "PRESERVE",
+              "worlds": 1,
+              "evidence": {
+                "complete": true,
+                "rows": 1,
+                "loss_pairs": 0,
+                "unsupported_pairs": 0,
+                "necessary": false,
+                "possible": false,
+                "old_only": false,
+                "examples": {
+                  "supported": {
+                    "witness": {
+                      "after:glaze": "celadon"
+                    },
+                    "lost_groups": {},
+                    "before": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    },
+                    "after": {
+                      "event": {
+                        "glaze": [
+                          true
+                        ]
+                      }
+                    }
+                  }
+                },
+                "relevant": [
+                  "after:glaze"
+                ]
+              }
+            }
+          },
+          "gold": "REVIEW",
+          "reason": "青釉可参展，白釉不符合描述，两种读法均可行。"
+        }
+      ]
+    }
+  ]
+}

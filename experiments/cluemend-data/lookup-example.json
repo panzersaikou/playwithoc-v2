@@ -1,0 +1,37 @@
+{
+  "story_id": "code",
+  "model": "manual",
+  "beats": [
+    {"id":"b1","text":"她捡到信。"},
+    {"id":"b2","text":"她抄下了上面的密码。"},
+    {"id":"b3","text":"她用密码开门。"},
+    {"id":"b4","text":"她如实注明密码抄自信件。"}
+  ],
+  "replies": {
+    "b1":{"text":"她捡到信。","steps":[{"record":{"claims":[
+      {"id":"find","anchor":{"start":0,"end":5,"quote":"她捡到信。"},"entity":"她","relation":"拾得","fields":{"object":"信"}}
+    ]}}]},
+    "b2":{"text":"她抄下了上面的密码。","steps":[
+      {"query":{"kind":"record","relation":"拾得","fields":["object"]},"answer":[{"beat":"b1","id":"find","fields":{"object":"信"}}]},
+      {"record":{"claims":[{"id":"copy","anchor":{"start":0,"end":3,"quote":"她抄下"},"effects":[{"scope":"她","key":"密码","value":true},{"scope":"她","key":"出处","value":"信"}]}]}}
+    ]},
+    "b3":{"text":"她用密码开门。","steps":[{"record":{"claims":[
+      {"id":"enter","anchor":{"start":2,"end":4,"quote":"密码"},"requires":{"key":[{"scope":"她","key":"密码","value":true}]}}
+    ]}}]},
+    "b4":{"text":"她如实注明密码抄自信件。","steps":[{"record":{"claims":[
+      {"id":"credit","anchor":{"start":7,"end":11,"quote":"抄自信件"},"requires":{"source":[{"scope":"她","key":"出处","value":"信"}]}}
+    ]}}]}
+  },
+  "turns": [{
+    "edit":{"id":"b1","text":"她捡到地图。"},"accept":true,
+    "replies":{
+      "b1":{"text":"她捡到地图。","steps":[{"record":{"claims":[
+        {"id":"find","anchor":{"start":0,"end":6,"quote":"她捡到地图。"},"entity":"她","relation":"拾得","fields":{"object":"地图"}}
+      ]}}]},
+      "b2":{"text":"她抄下了上面的密码。","steps":[
+        {"query":{"kind":"record","relation":"拾得","fields":["object"]},"answer":[{"beat":"b1","id":"find","fields":{"object":"地图"}}]},
+        {"record":{"claims":[{"id":"copy","anchor":{"start":0,"end":3,"quote":"她抄下"},"effects":[{"scope":"她","key":"密码","value":true},{"scope":"她","key":"出处","value":"地图"}]}]}}
+      ]}
+    }
+  }]
+}

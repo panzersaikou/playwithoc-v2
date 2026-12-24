@@ -1,0 +1,568 @@
+[
+  {
+    "story": "dev_A",
+    "turn": 1,
+    "target": "1",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 10,
+    "extracted": [
+      "1"
+    ],
+    "labels": {
+      "2": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "REPAIR",
+      "5": "REVIEW",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 2,
+      "feasible": 2,
+      "replays": 2,
+      "nodes": 2,
+      "max_projection": 2,
+      "cache_hits": 0,
+      "projections": 2
+    },
+    "record_hashes": {
+      "1": "81ad36b101c7ff85ed3e47e0ea2dbefc08587e0c9f93adea989c339ee6581faa",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "833d1a52bab0295f752b75d338c1931063f851c7d44af0062795f149476d903d",
+      "7": "6e42938f53b0ed64c3e1bfdfee52585d22edc497e7a096a95f7ce636d906b482",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "9b6cd98e202440a65c803a2500ad80602ac91d3b3b2a42fe31f52601f967873a"
+    },
+    "parent": "ab6f0057f39ca9628a4646c4dfc5b083873ba799fe33c621658364ec1e7170d7",
+    "resulting_head": "269495eadf5209d8c731f97a46b5a612edd52e319a36a32bfc95a54051369902"
+  },
+  {
+    "story": "dev_A",
+    "turn": 2,
+    "target": "1",
+    "accepted": false,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "1"
+    ],
+    "labels": {
+      "2": "PRESERVE",
+      "3": "REPAIR",
+      "4": "REPAIR",
+      "5": "REVIEW",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 2,
+      "feasible": 2,
+      "replays": 2,
+      "nodes": 2,
+      "max_projection": 2,
+      "cache_hits": 6,
+      "projections": 2
+    },
+    "record_hashes": {
+      "1": "ac8dd88ec07f59f1703ac60690a65432c308426ec71999b631c1fa239e53cf9f",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "833d1a52bab0295f752b75d338c1931063f851c7d44af0062795f149476d903d",
+      "7": "6e42938f53b0ed64c3e1bfdfee52585d22edc497e7a096a95f7ce636d906b482",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "9b6cd98e202440a65c803a2500ad80602ac91d3b3b2a42fe31f52601f967873a"
+    },
+    "parent": "269495eadf5209d8c731f97a46b5a612edd52e319a36a32bfc95a54051369902",
+    "resulting_head": "269495eadf5209d8c731f97a46b5a612edd52e319a36a32bfc95a54051369902"
+  },
+  {
+    "story": "dev_A",
+    "turn": 3,
+    "target": "6",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "6",
+      "7"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "2": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "REVIEW",
+      "5": "REVIEW",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "REPAIR",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 2,
+      "feasible": 2,
+      "replays": 2,
+      "nodes": 2,
+      "max_projection": 2,
+      "cache_hits": 8,
+      "projections": 2
+    },
+    "record_hashes": {
+      "1": "81ad36b101c7ff85ed3e47e0ea2dbefc08587e0c9f93adea989c339ee6581faa",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "f86caa9db2cdb7d8f10fedc850e55e40545513f8adc5fb2d15d1f4b3e8c13881",
+      "7": "06086c479774c32072484bf67e4d64de4ea8956df4487076693a37f0bbaac068",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "9b6cd98e202440a65c803a2500ad80602ac91d3b3b2a42fe31f52601f967873a"
+    },
+    "parent": "269495eadf5209d8c731f97a46b5a612edd52e319a36a32bfc95a54051369902",
+    "resulting_head": "17886a63a3fb10893d2fbbeda157c886329b0e7c9432250a42c3b98c012d4042"
+  },
+  {
+    "story": "dev_A",
+    "turn": 4,
+    "target": "1",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "1"
+    ],
+    "labels": {
+      "2": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "REVIEW",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 2,
+      "feasible": 2,
+      "replays": 2,
+      "nodes": 2,
+      "max_projection": 2,
+      "cache_hits": 5,
+      "projections": 2
+    },
+    "record_hashes": {
+      "1": "d0e72cf5f2051df20382d6df4fcfe911302c3a3e94c3e2b5c66314bb556b5c28",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "f86caa9db2cdb7d8f10fedc850e55e40545513f8adc5fb2d15d1f4b3e8c13881",
+      "7": "06086c479774c32072484bf67e4d64de4ea8956df4487076693a37f0bbaac068",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "9b6cd98e202440a65c803a2500ad80602ac91d3b3b2a42fe31f52601f967873a"
+    },
+    "parent": "17886a63a3fb10893d2fbbeda157c886329b0e7c9432250a42c3b98c012d4042",
+    "resulting_head": "14932f60ea81de114423fa29af1a02172fc3d25bb9795503dc71abd9ca4a28ca"
+  },
+  {
+    "story": "dev_A",
+    "turn": 5,
+    "target": "10",
+    "accepted": false,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "10"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "2": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "REVIEW"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 8,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "d0e72cf5f2051df20382d6df4fcfe911302c3a3e94c3e2b5c66314bb556b5c28",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "f86caa9db2cdb7d8f10fedc850e55e40545513f8adc5fb2d15d1f4b3e8c13881",
+      "7": "06086c479774c32072484bf67e4d64de4ea8956df4487076693a37f0bbaac068",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "59ca6e4b5b0a6f3ecf1973db2de5a982cdff40322a5ddcce97a4b3fa2f2e99d3"
+    },
+    "parent": "14932f60ea81de114423fa29af1a02172fc3d25bb9795503dc71abd9ca4a28ca",
+    "resulting_head": "14932f60ea81de114423fa29af1a02172fc3d25bb9795503dc71abd9ca4a28ca"
+  },
+  {
+    "story": "dev_A",
+    "turn": 6,
+    "target": "6",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "6",
+      "7"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "2": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 5,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "d0e72cf5f2051df20382d6df4fcfe911302c3a3e94c3e2b5c66314bb556b5c28",
+      "2": "85456c69f220e113e97e462c2117322bbc97d307a05eefc13852d160a5b8e78d",
+      "3": "07104d034021452ac8e4dccbe8fbedb15dd238fe14450fda1e803f48a6713fcf",
+      "4": "a0216947897858e7ea334eaf514e117ff259225246afc7f47222ee8c64e91c2e",
+      "5": "e432057c008b6ba3e51a1987afbbc87a1d896651a2a12d226a23b3e8c746968d",
+      "6": "833d1a52bab0295f752b75d338c1931063f851c7d44af0062795f149476d903d",
+      "7": "6e42938f53b0ed64c3e1bfdfee52585d22edc497e7a096a95f7ce636d906b482",
+      "8": "15a6f4ea89ea5875f5d8bdb99b9a492b5417a44be1db7ef498f6e592149380b1",
+      "9": "af7c6b942b334eac68cd6b93894569a47106a7794701d02f9fd424f09d59b364",
+      "10": "9b6cd98e202440a65c803a2500ad80602ac91d3b3b2a42fe31f52601f967873a"
+    },
+    "parent": "14932f60ea81de114423fa29af1a02172fc3d25bb9795503dc71abd9ca4a28ca",
+    "resulting_head": "5837c15c28c84be8bfe261b30e9c97e8ff05ab3719249c617c2393d33ea55d0f"
+  },
+  {
+    "story": "dev_B",
+    "turn": 1,
+    "target": "2",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 10,
+    "extracted": [
+      "2"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "3": "REPAIR",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 0,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "63c746a9940f332d94fe88deb2b33578c35cc770212f080fed01a9c886b9ddf8",
+      "3": "9a1bb54ed6189e5d27b1bd7b64bd577bedaf63077d3fb049d1a984bb11b90d7c",
+      "4": "cce6fe0c2542722fbadc7a9487b877d990a99ad4b60b84f0009d5edc8977582f",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "3f0ca0d386d94961d1963fd021dd028216543ae93078c3d40a86b9c5bf16db8f",
+    "resulting_head": "fb85b4f59a4c0b13446b9ada87d7ecba20cc3137acac051106a36d1b0d94a69d"
+  },
+  {
+    "story": "dev_B",
+    "turn": 2,
+    "target": "4",
+    "accepted": false,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "4"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "2": "PRESERVE",
+      "3": "REVIEW",
+      "5": "PRESERVE",
+      "6": "REVIEW",
+      "7": "PRESERVE",
+      "8": "REVIEW",
+      "9": "PRESERVE",
+      "10": "REVIEW"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 2,
+      "feasible": 2,
+      "replays": 2,
+      "nodes": 2,
+      "max_projection": 2,
+      "cache_hits": 5,
+      "projections": 2
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "63c746a9940f332d94fe88deb2b33578c35cc770212f080fed01a9c886b9ddf8",
+      "3": "9a1bb54ed6189e5d27b1bd7b64bd577bedaf63077d3fb049d1a984bb11b90d7c",
+      "4": "d40fc085c30ada9af68d453ddcfe164f2cb3435061a1adc37ecb36946358285c",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "fb85b4f59a4c0b13446b9ada87d7ecba20cc3137acac051106a36d1b0d94a69d",
+    "resulting_head": "fb85b4f59a4c0b13446b9ada87d7ecba20cc3137acac051106a36d1b0d94a69d"
+  },
+  {
+    "story": "dev_B",
+    "turn": 3,
+    "target": "3",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "3"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "2": "PRESERVE",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 8,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "63c746a9940f332d94fe88deb2b33578c35cc770212f080fed01a9c886b9ddf8",
+      "3": "b239a17f141901b99f4b421fce6e873873170db98e08e07408f6a6566ab72860",
+      "4": "cce6fe0c2542722fbadc7a9487b877d990a99ad4b60b84f0009d5edc8977582f",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "fb85b4f59a4c0b13446b9ada87d7ecba20cc3137acac051106a36d1b0d94a69d",
+    "resulting_head": "737cb07a19da43010de42663bf40ea4d3e350799cfb4884a4dd5370e428ead08"
+  },
+  {
+    "story": "dev_B",
+    "turn": 4,
+    "target": "2",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "2"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "3": "REPAIR",
+      "4": "REPAIR",
+      "5": "PRESERVE",
+      "6": "REPAIR",
+      "7": "PRESERVE",
+      "8": "REPAIR",
+      "9": "PRESERVE",
+      "10": "REPAIR"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 4,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "ddee3b6c68b761eb0a7a7482b3421081e48dfe9c4df637bf82dfa22d38e1127a",
+      "3": "b239a17f141901b99f4b421fce6e873873170db98e08e07408f6a6566ab72860",
+      "4": "cce6fe0c2542722fbadc7a9487b877d990a99ad4b60b84f0009d5edc8977582f",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "737cb07a19da43010de42663bf40ea4d3e350799cfb4884a4dd5370e428ead08",
+    "resulting_head": "37e277c2637b1b9cbfad7e13363b3f13d9edd4c7582bfb1b172186e244411c3f"
+  },
+  {
+    "story": "dev_B",
+    "turn": 5,
+    "target": "2",
+    "accepted": false,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "2"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "3": "REVIEW",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 4,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "3339e05236e3da667685bacf4864ed552e1148fa2b685be904c21d5f10684f41",
+      "3": "b239a17f141901b99f4b421fce6e873873170db98e08e07408f6a6566ab72860",
+      "4": "cce6fe0c2542722fbadc7a9487b877d990a99ad4b60b84f0009d5edc8977582f",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "37e277c2637b1b9cbfad7e13363b3f13d9edd4c7582bfb1b172186e244411c3f",
+    "resulting_head": "37e277c2637b1b9cbfad7e13363b3f13d9edd4c7582bfb1b172186e244411c3f"
+  },
+  {
+    "story": "dev_B",
+    "turn": 6,
+    "target": "2",
+    "accepted": true,
+    "model": "manually-specified",
+    "initial_records": 0,
+    "extracted": [
+      "2"
+    ],
+    "labels": {
+      "1": "PRESERVE",
+      "3": "PRESERVE",
+      "4": "PRESERVE",
+      "5": "PRESERVE",
+      "6": "PRESERVE",
+      "7": "PRESERVE",
+      "8": "PRESERVE",
+      "9": "PRESERVE",
+      "10": "PRESERVE"
+    },
+    "stats": {
+      "strategy": "symbolic",
+      "backend": "symbolic",
+      "candidates": 1,
+      "feasible": 1,
+      "replays": 1,
+      "nodes": 0,
+      "max_projection": 1,
+      "cache_hits": 4,
+      "projections": 1
+    },
+    "record_hashes": {
+      "1": "6d41ffddc1523ee1ab38a4712e6a0e1762cfa43d0e6d96e09eb1cf8b3c9c0418",
+      "2": "6618c1412c8d5303ae7320d08276d38020847c20cd3f4db11a95217a43d82557",
+      "3": "b239a17f141901b99f4b421fce6e873873170db98e08e07408f6a6566ab72860",
+      "4": "cce6fe0c2542722fbadc7a9487b877d990a99ad4b60b84f0009d5edc8977582f",
+      "5": "d8c6a15d8cb83642e245f880866cea485a06155c030a45360296d304a4893519",
+      "6": "0c855e4e965ba8b500026e4644eecb1bc31c0c2cfbf6eefebe95ab35f8192f0c",
+      "7": "88ad8bef6abb04df692c9a1da5c300ee79617909a2ed74880fdcbe9f18d355fc",
+      "8": "e959a7c17483aa0080a0bb9f89768bb91ab72843cebfec92a33eecaf0e255c9d",
+      "9": "4ed9978cb139a71657f897c8d31c68451132b6261b6d6221ffa9fd72899b711b",
+      "10": "f589340275405e3a695a85017dc64befdfd55ac5e10152535242f2721c4ab4b4"
+    },
+    "parent": "37e277c2637b1b9cbfad7e13363b3f13d9edd4c7582bfb1b172186e244411c3f",
+    "resulting_head": "ff2ecb5c57ac635e3a99265f5da31f9ec6ec1efb7e74c22609ac54ff733f8ba0"
+  }
+]

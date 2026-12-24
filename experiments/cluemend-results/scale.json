@@ -1,0 +1,1765 @@
+{
+  "method": "Synthetic fixed records, one key edit, no extraction, API, sensitivity or cross-edit cache.",
+  "variables": "One new binary key choice plus m-1 shared binary lamps. Each lamp is a non-target query.",
+  "families": {
+    "independent": "Only the key enters the lock closures.",
+    "correlated": "No consecutive dark lamps. Right key requires lamp 1 lit. Lamp choices remain outside lock closures.",
+    "dense": "Every lock additionally requires every lamp to be lit, one group per lamp."
+  },
+  "limits": {
+    "max_nodes": 200000,
+    "both_backends": [
+      2,
+      4,
+      8,
+      10
+    ],
+    "symbolic_only": [
+      16,
+      24
+    ],
+    "max_worlds_small": 1024,
+    "max_worlds_large": 128
+  },
+  "accounting": {
+    "K_all": "Observed distinct paired replays over the full manuscript, including lamp queries.",
+    "K_locks": "Distinct projected witness assignments for the three locks alone. Null if any lock is incomplete.",
+    "mdd_nodes": "Nonterminal nodes allocated by this implementation, including row guards on both backends.",
+    "elapsed_ms": "One local wall-clock scope call. Excludes scenario creation and lock-only diagnostic. Descriptive only.",
+    "symbolic_completed": "Per completed non-target [label, loss_pairs, unsupported_pairs]. Incomplete queries are abstentions.",
+    "comparison": "All three fields by beat, plus global feasible count. Null when enumeration is skipped. Both backends share the concrete evaluator."
+  },
+  "python": "3.12.14",
+  "summary": {
+    "paired_cases": 12,
+    "compared_queries": 96,
+    "all_equal": true,
+    "incomplete_symbolic": 6
+  },
+  "cases": [
+    {
+      "family": "independent",
+      "binary_variables": 2,
+      "max_worlds": 1024,
+      "queries": 4,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 4,
+          "feasible": 4,
+          "K_all": 4,
+          "K_locks": 4,
+          "mdd_nodes": 6,
+          "max_completed_rows": 4,
+          "elapsed_ms": 1.479,
+          "completed": 4,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 4,
+          "feasible": 4,
+          "K_all": 3,
+          "K_locks": 2,
+          "mdd_nodes": 4,
+          "max_completed_rows": 2,
+          "elapsed_ms": 0.6,
+          "completed": 4,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 4,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          4,
+          4
+        ],
+        "drawer": [
+          "REVIEW",
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 2,
+      "max_worlds": 1024,
+      "queries": 4,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 4,
+          "feasible": 3,
+          "K_all": 3,
+          "K_locks": 3,
+          "mdd_nodes": 6,
+          "max_completed_rows": 3,
+          "elapsed_ms": 0.597,
+          "completed": 4,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 4,
+          "feasible": 3,
+          "K_all": 3,
+          "K_locks": 2,
+          "mdd_nodes": 7,
+          "max_completed_rows": 2,
+          "elapsed_ms": 0.66,
+          "completed": 4,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 4,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          3,
+          3
+        ],
+        "drawer": [
+          "REVIEW",
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 2,
+      "max_worlds": 1024,
+      "queries": 4,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 4,
+          "feasible": 4,
+          "K_all": 4,
+          "K_locks": 4,
+          "mdd_nodes": 6,
+          "max_completed_rows": 4,
+          "elapsed_ms": 0.813,
+          "completed": 4,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 4,
+          "feasible": 4,
+          "K_all": 4,
+          "K_locks": 4,
+          "mdd_nodes": 6,
+          "max_completed_rows": 4,
+          "elapsed_ms": 0.829,
+          "completed": 4,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 4,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "REVIEW",
+          0,
+          2
+        ],
+        "chest": [
+          "REPAIR",
+          4,
+          4
+        ],
+        "drawer": [
+          "REVIEW",
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "family": "independent",
+      "binary_variables": 4,
+      "max_worlds": 1024,
+      "queries": 6,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 16,
+          "feasible": 16,
+          "K_all": 16,
+          "K_locks": 16,
+          "mdd_nodes": 30,
+          "max_completed_rows": 16,
+          "elapsed_ms": 3.673,
+          "completed": 6,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 16,
+          "feasible": 16,
+          "K_all": 5,
+          "K_locks": 2,
+          "mdd_nodes": 8,
+          "max_completed_rows": 2,
+          "elapsed_ms": 1.035,
+          "completed": 6,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 6,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          16,
+          16
+        ],
+        "drawer": [
+          "REVIEW",
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 4,
+      "max_worlds": 1024,
+      "queries": 6,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 16,
+          "feasible": 8,
+          "K_all": 8,
+          "K_locks": 8,
+          "mdd_nodes": 26,
+          "max_completed_rows": 8,
+          "elapsed_ms": 2.147,
+          "completed": 6,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 16,
+          "feasible": 8,
+          "K_all": 4,
+          "K_locks": 2,
+          "mdd_nodes": 29,
+          "max_completed_rows": 2,
+          "elapsed_ms": 1.084,
+          "completed": 6,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 6,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          8,
+          8
+        ],
+        "drawer": [
+          "REVIEW",
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 4,
+      "max_worlds": 1024,
+      "queries": 6,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 16,
+          "feasible": 16,
+          "K_all": 16,
+          "K_locks": 16,
+          "mdd_nodes": 30,
+          "max_completed_rows": 16,
+          "elapsed_ms": 4.366,
+          "completed": 6,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 16,
+          "feasible": 16,
+          "K_all": 16,
+          "K_locks": 16,
+          "mdd_nodes": 34,
+          "max_completed_rows": 16,
+          "elapsed_ms": 5.614,
+          "completed": 6,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 6,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "REVIEW",
+          0,
+          14
+        ],
+        "chest": [
+          "REPAIR",
+          16,
+          16
+        ],
+        "drawer": [
+          "REVIEW",
+          8,
+          15
+        ]
+      }
+    },
+    {
+      "family": "independent",
+      "binary_variables": 8,
+      "max_worlds": 1024,
+      "queries": 10,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 256,
+          "feasible": 256,
+          "K_all": 256,
+          "K_locks": 256,
+          "mdd_nodes": 510,
+          "max_completed_rows": 256,
+          "elapsed_ms": 50.105,
+          "completed": 10,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 256,
+          "feasible": 256,
+          "K_all": 9,
+          "K_locks": 2,
+          "mdd_nodes": 16,
+          "max_completed_rows": 2,
+          "elapsed_ms": 1.368,
+          "completed": 10,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 10,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          256,
+          256
+        ],
+        "drawer": [
+          "REVIEW",
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 8,
+      "max_worlds": 1024,
+      "queries": 10,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 256,
+          "feasible": 55,
+          "K_all": 55,
+          "K_locks": 55,
+          "mdd_nodes": 181,
+          "max_completed_rows": 55,
+          "elapsed_ms": 10.448,
+          "completed": 10,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 256,
+          "feasible": 55,
+          "K_all": 6,
+          "K_locks": 2,
+          "mdd_nodes": 137,
+          "max_completed_rows": 2,
+          "elapsed_ms": 2.057,
+          "completed": 10,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 10,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          55,
+          55
+        ],
+        "drawer": [
+          "REVIEW",
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 8,
+      "max_worlds": 1024,
+      "queries": 10,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 256,
+          "feasible": 256,
+          "K_all": 256,
+          "K_locks": 256,
+          "mdd_nodes": 510,
+          "max_completed_rows": 256,
+          "elapsed_ms": 112.135,
+          "completed": 10,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 256,
+          "feasible": 256,
+          "K_all": 256,
+          "K_locks": 256,
+          "mdd_nodes": 522,
+          "max_completed_rows": 256,
+          "elapsed_ms": 87.621,
+          "completed": 10,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 10,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "REVIEW",
+          0,
+          254
+        ],
+        "chest": [
+          "REPAIR",
+          256,
+          256
+        ],
+        "drawer": [
+          "REVIEW",
+          128,
+          255
+        ]
+      }
+    },
+    {
+      "family": "independent",
+      "binary_variables": 10,
+      "max_worlds": 1024,
+      "queries": 12,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 1024,
+          "feasible": 1024,
+          "K_all": 1024,
+          "K_locks": 1024,
+          "mdd_nodes": 2046,
+          "max_completed_rows": 1024,
+          "elapsed_ms": 242.118,
+          "completed": 12,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 1024,
+          "feasible": 1024,
+          "K_all": 11,
+          "K_locks": 2,
+          "mdd_nodes": 20,
+          "max_completed_rows": 2,
+          "elapsed_ms": 1.968,
+          "completed": 12,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 12,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          1024,
+          1024
+        ],
+        "drawer": [
+          "REVIEW",
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 10,
+      "max_worlds": 1024,
+      "queries": 12,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 1024,
+          "feasible": 144,
+          "K_all": 144,
+          "K_locks": 144,
+          "mdd_nodes": 442,
+          "max_completed_rows": 144,
+          "elapsed_ms": 35.715,
+          "completed": 12,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 1024,
+          "feasible": 144,
+          "K_all": 7,
+          "K_locks": 2,
+          "mdd_nodes": 227,
+          "max_completed_rows": 2,
+          "elapsed_ms": 4.288,
+          "completed": 12,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 12,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          144,
+          144
+        ],
+        "drawer": [
+          "REVIEW",
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 10,
+      "max_worlds": 1024,
+      "queries": 12,
+      "runs": [
+        {
+          "strategy": "enumerate",
+          "candidates": 1024,
+          "feasible": 1024,
+          "K_all": 1024,
+          "K_locks": 1024,
+          "mdd_nodes": 2046,
+          "max_completed_rows": 1024,
+          "elapsed_ms": 473.079,
+          "completed": 12,
+          "incomplete": {}
+        },
+        {
+          "strategy": "symbolic",
+          "candidates": 1024,
+          "feasible": 1024,
+          "K_all": 1024,
+          "K_locks": 1024,
+          "mdd_nodes": 2062,
+          "max_completed_rows": 1024,
+          "elapsed_ms": 449.554,
+          "completed": 12,
+          "incomplete": {}
+        }
+      ],
+      "comparison": {
+        "compared": 12,
+        "mismatches": {},
+        "all_equal": true
+      },
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "REVIEW",
+          0,
+          1022
+        ],
+        "chest": [
+          "REPAIR",
+          1024,
+          1024
+        ],
+        "drawer": [
+          "REVIEW",
+          512,
+          1023
+        ]
+      }
+    },
+    {
+      "family": "independent",
+      "binary_variables": 16,
+      "max_worlds": 128,
+      "queries": 18,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 65536,
+          "feasible": 65536,
+          "K_all": 17,
+          "K_locks": 2,
+          "mdd_nodes": 32,
+          "max_completed_rows": 2,
+          "elapsed_ms": 3.256,
+          "completed": 18,
+          "incomplete": {}
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          65536,
+          65536
+        ],
+        "drawer": [
+          "REVIEW",
+          32768,
+          32768
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 16,
+      "max_worlds": 128,
+      "queries": 18,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 65536,
+          "feasible": 2584,
+          "K_all": 10,
+          "K_locks": 2,
+          "mdd_nodes": 641,
+          "max_completed_rows": 2,
+          "elapsed_ms": 5.865,
+          "completed": 18,
+          "incomplete": {}
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          2584,
+          2584
+        ],
+        "drawer": [
+          "REVIEW",
+          987,
+          987
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 16,
+      "max_worlds": 128,
+      "queries": 18,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 65536,
+          "feasible": 65536,
+          "K_all": 16,
+          "K_locks": null,
+          "mdd_nodes": 30,
+          "max_completed_rows": 2,
+          "elapsed_ms": 4.542,
+          "completed": 15,
+          "incomplete": {
+            "gate": "Feasible projection exceeds query budget",
+            "chest": "Feasible projection exceeds query budget",
+            "drawer": "Feasible projection exceeds query budget"
+          }
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "family": "independent",
+      "binary_variables": 24,
+      "max_worlds": 128,
+      "queries": 26,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 16777216,
+          "feasible": 16777216,
+          "K_all": 25,
+          "K_locks": 2,
+          "mdd_nodes": 48,
+          "max_completed_rows": 2,
+          "elapsed_ms": 5.862,
+          "completed": 26,
+          "incomplete": {}
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp16": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp17": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp18": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp19": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp20": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp21": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp22": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp23": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          16777216,
+          16777216
+        ],
+        "drawer": [
+          "REVIEW",
+          8388608,
+          8388608
+        ]
+      }
+    },
+    {
+      "family": "correlated",
+      "binary_variables": 24,
+      "max_worlds": 128,
+      "queries": 26,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 16777216,
+          "feasible": 121393,
+          "K_all": 14,
+          "K_locks": 2,
+          "mdd_nodes": 1529,
+          "max_completed_rows": 2,
+          "elapsed_ms": 12.682,
+          "completed": 26,
+          "incomplete": {}
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp16": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp17": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp18": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp19": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp20": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp21": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp22": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp23": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "gate": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "chest": [
+          "REPAIR",
+          121393,
+          121393
+        ],
+        "drawer": [
+          "REVIEW",
+          46368,
+          46368
+        ]
+      }
+    },
+    {
+      "family": "dense",
+      "binary_variables": 24,
+      "max_worlds": 128,
+      "queries": 26,
+      "runs": [
+        {
+          "strategy": "symbolic",
+          "candidates": 16777216,
+          "feasible": 16777216,
+          "K_all": 24,
+          "K_locks": null,
+          "mdd_nodes": 46,
+          "max_completed_rows": 2,
+          "elapsed_ms": 11.967,
+          "completed": 23,
+          "incomplete": {
+            "gate": "Feasible projection exceeds query budget",
+            "chest": "Feasible projection exceeds query budget",
+            "drawer": "Feasible projection exceeds query budget"
+          }
+        }
+      ],
+      "comparison": null,
+      "symbolic_completed": {
+        "lamp01": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp02": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp03": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp04": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp05": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp06": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp07": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp08": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp09": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp10": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp11": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp12": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp13": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp14": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp15": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp16": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp17": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp18": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp19": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp20": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp21": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp22": [
+          "PRESERVE",
+          0,
+          0
+        ],
+        "lamp23": [
+          "PRESERVE",
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
