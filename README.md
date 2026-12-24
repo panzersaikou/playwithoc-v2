@@ -1,5 +1,7 @@
 # PlayWithOC v2 · 故事写作与事件图
 
+**[真实模型实验结果 · 12 篇故事、72 轮修改](experiments/cluemend-live/README.md)** · [逐故事分数](experiments/cluemend-live/heldout/scores.json) · [调用用量](experiments/cluemend-live/heldout/usage.json)
+
 **[Cluemend v3.0 / v3.1 研究入口](docs/CLUEMEND.md)** · [受控实验结果与正式评测方案](experiments/CLUEMEND.md)
 
 研究版在最后一次接受的稿件上预测修订范围，分别记录需要重新理解和需要修改的段落。现有网页仍使用 v2.3。以下为原版应用与前期研究背景。
@@ -8,7 +10,7 @@
 
 PlayWithOC 帮作者回答一个问题：改掉一段剧情，后面哪些地方也得改？模型提取事件和条件，本地程序沿依赖关系找出受影响的段落，作者决定如何修订。
 
-**下一步想验证**　轻量模型配合事件图，能否明显超过同一模型直接阅读原文，并以更低的总费用接近 GPT-6.3 Astra？小模型尚未实测。此前 Astra 短片段预实验中，研究流程答对 44/45，直接调用答对 42/45，前者消耗约 5.12 倍 token。
+**最新预试**　在 12 篇构造的中文短故事上，GPT-4.1 mini 接入 Cluemend 后，三类 Macro-F1 从 45.86 升至 55.41，必改命中从 14/87 升至 37/87。误放行仍为 27/87，token 用量增至 2.62 倍。Astra 全文直读为 99.68。小模型增益的按故事配对区间跨零，尚未证明能稳定提升或节省开销。
 
 ## 体验当前工作区
 

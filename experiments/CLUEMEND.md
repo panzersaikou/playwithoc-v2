@@ -1,5 +1,7 @@
 # Cluemend　连续修订的第一轮受控实验
 
+**[查看后续真实模型预试](cluemend-live/README.md)**　12 篇、72 轮，含 GPT-4.1 mini 和 6.3 Astra 的全文直读与 Cluemend 对照，以及逐请求用量。
+
 **这轮能说明什么？** 手工给定证据时，增量刷新在两个开发故事中复现了全量重提的判断，且减少了重复提取。删除前提会让必改段落被错误放行。真实模型能否提取完整证据、是否节省 token 和费用，仍待验证。
 
 [实现说明](../docs/CLUEMEND.md) · [连续修订表](cluemend-results/summary.json) · [成对消融](cluemend-results/pairs.json) · [规模与预算](cluemend-results/scale.json) · [缺失证据](cluemend-results/robustness.json) · [交接与歧义](cluemend-results/checks.json)

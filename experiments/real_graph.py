@@ -51,13 +51,39 @@ def record(beat, event):
     return result
 
 
-def checked(client, name, system, data, schema, parse, *, extended):
+def unshadow(event):
+    """Only a common assignment superseded in EVERY branch is redundant."""
+    if not event['options']:
+        return event
+    keys = set.intersection(*({fact(v)['key'] for v in o['gives']} for o in event['options']))
+    return dict(event, gives=[v for v in event['gives'] if fact(v)['key'] not in keys])
+
+
+def escape_values(event):
+    """Reserve the first equals sign for the separator. Escape literals inside the value."""
+    def escaped(raw):
+        key, sep, value = raw.replace('＝', '=').partition('=')
+        return key + sep + value.replace('=', '%3D')
+
+    return dict(event, gives=list(map(escaped, event['gives'])),
+                needs=[list(map(escaped, group)) for group in event['needs']],
+                options=[dict(o, gives=list(map(escaped, o['gives']))) for o in event['options']])
+
+
+def checked(client, name, system, data, schema, parse, *, extended, recovered):
     for n in range(3):
         result = client.request(name if not n else f'{name}-fix{n}', system, data, schema)
         try:
             return parse(result)
         except ValueError as exc:
             if n == 2:
+                if extended and str(exc).startswith(('Duplicate assignment', '使用 键=值')):
+                    normalize = unshadow if str(exc).startswith('Duplicate assignment') else escape_values
+                    fixed = (dict(events=[normalize(e) for e in result['events']])
+                             if 'events' in result else normalize(result))
+                    parsed = parse(fixed)
+                    recovered.append(dict(call=name, operation=normalize.__name__))
+                    return parsed
                 raise
             if extended:
                 data = dict(data, invalid=result, correction=str(exc) + '。按要求改正这条结构错误，保持其余内容。')
@@ -81,13 +107,14 @@ def graph(split, model, case, live):
             record(b, e)
         return events
 
+    recovered = []
     for extended in ([True] if split == 'heldout' else [False, True]):
         fields = TIMED if extended else FIELDS
         extra = EXT if extended else ''
         schema = obj(events=array(obj(id=INT, reads=array(INT), **fields)))
         args = dict(model=MODELS[model], policy='joint-declared-v2' if extended else 'joint-declared-v1')
         try:
-            events = checked(c, 'build2' if extended else 'build', FIRST+extra, parent, schema, parse, extended=extended)
+            events = checked(c, 'build2' if extended else 'build', FIRST+extra, parent, schema, parse, extended=extended, recovered=recovered)
             break
         except ValueError:
             if extended:
@@ -127,7 +154,7 @@ def graph(split, model, case, live):
                 out = local(e)
                 pending[k] = dict(old, **e)
                 return out
-            return checked(c, f't{t}-b{k}', UPDATE+extra, data, obj(**fields), parse_update, extended=extended)
+            return checked(c, f't{t}-b{k}', UPDATE+extra, data, obj(**fields), parse_update, extended=extended, recovered=recovered)
 
         result = w.propose(change, update, strategy='symbolic', **args)
         scope = result['scope']
@@ -136,6 +163,9 @@ def graph(split, model, case, live):
             labels[k] = 'INCOMPLETE'
         rows.append(dict(turn=t, labels=labels, update=result['audit']['update'],
                          parent=result['audit']['base'], replays=scope['stats']['replays']))
+        if recovered:
+            rows[-1]['structural_recovery'] = recovered.copy()
+            recovered.clear()
         if edit['accept']:
             if result['proposal']:
                 w.accept(result['proposal'])

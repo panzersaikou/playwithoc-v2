@@ -1,0 +1,2724 @@
+{
+ "split": "heldout",
+ "input_digest": "f1e518d11b97ab54d3cc859ba98fe3247174189540c036994b97df687cb279e8",
+ "predictions_digest": "5c93d368eb2704ef505452e08196fcb67d0130d89c5bf9d07351488890ed1e92",
+ "stories": 12,
+ "turns": 72,
+ "beats": 792,
+ "gold_counts": {
+  "PRESERVE": 580,
+  "REPAIR": 87,
+  "REVIEW": 125
+ },
+ "subsets": {
+  "old_only": 86,
+  "far": 29
+ },
+ "confusion_rows": [
+  "REPAIR",
+  "REVIEW",
+  "PRESERVE"
+ ],
+ "confusion_columns": [
+  "REPAIR",
+  "REVIEW",
+  "PRESERVE",
+  "INCOMPLETE"
+ ],
+ "arms": {
+  "astra_direct": {
+   "predictions": {
+    "PRESERVE": 580,
+    "REPAIR": 88,
+    "REVIEW": 124
+   },
+   "missing_rows": 0,
+   "f1": {
+    "REPAIR": 0.9942857142857143,
+    "REVIEW": 0.9959839357429718,
+    "PRESERVE": 1.0
+   },
+   "macro_f1": 0.996756550009562,
+   "coverage": 1.0,
+   "turn_exact_match": 0.9861111111111112,
+   "repair_recall": 1.0,
+   "alerts_per_100": 26.767676767676768,
+   "false_blocks_per_100": 0.0,
+   "repair_to_preserve_count": 0,
+   "repair_to_preserve_rate": 0.0,
+   "warnings": [],
+   "old_only_repair_rate": 0.011627906976744186,
+   "far_repair_recall": 1.0,
+   "confusion": [
+    [
+     87,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     124,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     580,
+     0
+    ]
+   ],
+   "beats": 792,
+   "turns": 72,
+   "subsets": {
+    "old_only": 86,
+    "far": 29
+   },
+   "accuracy": 0.9987373737373737,
+   "by_story": {
+    "h01": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REPAIR": 6,
+      "REVIEW": 10
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       10,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       50,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h02": {
+     "predictions": {
+      "PRESERVE": 48,
+      "REPAIR": 5,
+      "REVIEW": 13
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 27.272727272727273,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       5,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       13,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       48,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h03": {
+     "predictions": {
+      "PRESERVE": 56,
+      "REVIEW": 4,
+      "REPAIR": 6
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 15.151515151515152,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       56,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h04": {
+     "predictions": {
+      "PRESERVE": 57,
+      "REPAIR": 7,
+      "REVIEW": 2
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 13.636363636363637,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       57,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 2,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h05": {
+     "predictions": {
+      "PRESERVE": 44,
+      "REPAIR": 7,
+      "REVIEW": 15
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 33.333333333333336,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       15,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       44,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 14,
+      "far": 3
+     },
+     "accuracy": 1.0
+    },
+    "h06": {
+     "predictions": {
+      "PRESERVE": 45,
+      "REPAIR": 8,
+      "REVIEW": 13
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 31.818181818181817,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       8,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       13,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       45,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h07": {
+     "predictions": {
+      "PRESERVE": 43,
+      "REPAIR": 7,
+      "REVIEW": 16
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 34.84848484848485,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       16,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       43,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 12,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h08": {
+     "predictions": {
+      "PRESERVE": 46,
+      "REPAIR": 10,
+      "REVIEW": 10
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 30.303030303030305,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       10,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       10,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       46,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 5
+     },
+     "accuracy": 1.0
+    },
+    "h09": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REVIEW": 4,
+      "REPAIR": 12
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.9565217391304348,
+      "REVIEW": 0.8888888888888888,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 0.9484702093397747,
+     "coverage": 1.0,
+     "turn_exact_match": 0.8333333333333334,
+     "repair_recall": 1.0,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.3333333333333333,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       11,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       50,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 5
+     },
+     "accuracy": 0.9848484848484849
+    },
+    "h10": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REPAIR": 7,
+      "REVIEW": 9
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       9,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       50,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 4,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h11": {
+     "predictions": {
+      "PRESERVE": 49,
+      "REPAIR": 6,
+      "REVIEW": 11
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 25.757575757575758,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       11,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       49,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 8,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h12": {
+     "predictions": {
+      "PRESERVE": 42,
+      "REPAIR": 7,
+      "REVIEW": 17
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 36.36363636363637,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       17,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       42,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 3
+     },
+     "accuracy": 1.0
+    }
+   }
+  },
+  "astra_graph": {
+   "predictions": {
+    "PRESERVE": 576,
+    "REPAIR": 85,
+    "REVIEW": 131
+   },
+   "missing_rows": 0,
+   "f1": {
+    "REPAIR": 0.9883720930232558,
+    "REVIEW": 0.9765625,
+    "PRESERVE": 0.9965397923875432
+   },
+   "macro_f1": 0.9871581284702664,
+   "coverage": 1.0,
+   "turn_exact_match": 0.9166666666666666,
+   "repair_recall": 0.9770114942528736,
+   "alerts_per_100": 27.272727272727273,
+   "false_blocks_per_100": 0.5050505050505051,
+   "repair_to_preserve_count": 0,
+   "repair_to_preserve_rate": 0.0,
+   "warnings": [],
+   "old_only_repair_rate": 0.0,
+   "far_repair_recall": 1.0,
+   "confusion": [
+    [
+     85,
+     2,
+     0,
+     0
+    ],
+    [
+     0,
+     125,
+     0,
+     0
+    ],
+    [
+     0,
+     4,
+     576,
+     0
+    ]
+   ],
+   "beats": 792,
+   "turns": 72,
+   "subsets": {
+    "old_only": 86,
+    "far": 29
+   },
+   "accuracy": 0.9924242424242424,
+   "by_story": {
+    "h01": {
+     "predictions": {
+      "PRESERVE": 49,
+      "REPAIR": 5,
+      "REVIEW": 12
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.9090909090909091,
+      "REVIEW": 0.9090909090909091,
+      "PRESERVE": 0.98989898989899
+     },
+     "macro_f1": 0.936026936026936,
+     "coverage": 1.0,
+     "turn_exact_match": 0.6666666666666667,
+     "repair_recall": 0.8333333333333334,
+     "alerts_per_100": 25.757575757575758,
+     "false_blocks_per_100": 1.5151515151515151,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       5,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       10,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       49,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 0.9696969696969697
+    },
+    "h02": {
+     "predictions": {
+      "PRESERVE": 48,
+      "REPAIR": 5,
+      "REVIEW": 13
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 27.272727272727273,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       5,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       13,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       48,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h03": {
+     "predictions": {
+      "PRESERVE": 56,
+      "REVIEW": 4,
+      "REPAIR": 6
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 15.151515151515152,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       56,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h04": {
+     "predictions": {
+      "PRESERVE": 57,
+      "REPAIR": 7,
+      "REVIEW": 2
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 13.636363636363637,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       57,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 2,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h05": {
+     "predictions": {
+      "PRESERVE": 44,
+      "REPAIR": 7,
+      "REVIEW": 15
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 33.333333333333336,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       15,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       44,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 14,
+      "far": 3
+     },
+     "accuracy": 1.0
+    },
+    "h06": {
+     "predictions": {
+      "PRESERVE": 45,
+      "REPAIR": 8,
+      "REVIEW": 13
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 31.818181818181817,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       8,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       13,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       45,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 1.0
+    },
+    "h07": {
+     "predictions": {
+      "PRESERVE": 40,
+      "REPAIR": 7,
+      "REVIEW": 19
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 0.9142857142857143,
+      "PRESERVE": 0.963855421686747
+     },
+     "macro_f1": 0.959380378657487,
+     "coverage": 1.0,
+     "turn_exact_match": 0.5,
+     "repair_recall": 1.0,
+     "alerts_per_100": 39.39393939393939,
+     "false_blocks_per_100": 4.545454545454546,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       16,
+       0,
+       0
+      ],
+      [
+       0,
+       3,
+       40,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 12,
+      "far": 2
+     },
+     "accuracy": 0.9545454545454546
+    },
+    "h08": {
+     "predictions": {
+      "PRESERVE": 46,
+      "REPAIR": 10,
+      "REVIEW": 10
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 30.303030303030305,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       10,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       10,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       46,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 5
+     },
+     "accuracy": 1.0
+    },
+    "h09": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REVIEW": 5,
+      "REPAIR": 11
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       11,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       5,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       50,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 5
+     },
+     "accuracy": 1.0
+    },
+    "h10": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REPAIR": 6,
+      "REVIEW": 10
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.9230769230769231,
+      "REVIEW": 0.9473684210526315,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 0.9568151147098516,
+     "coverage": 1.0,
+     "turn_exact_match": 0.8333333333333334,
+     "repair_recall": 0.8571428571428571,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       9,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       50,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 4,
+      "far": 2
+     },
+     "accuracy": 0.9848484848484849
+    },
+    "h11": {
+     "predictions": {
+      "PRESERVE": 49,
+      "REPAIR": 6,
+      "REVIEW": 11
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 25.757575757575758,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       11,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       49,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 8,
+      "far": 1
+     },
+     "accuracy": 1.0
+    },
+    "h12": {
+     "predictions": {
+      "PRESERVE": 42,
+      "REPAIR": 7,
+      "REVIEW": 17
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 1.0,
+      "REVIEW": 1.0,
+      "PRESERVE": 1.0
+     },
+     "macro_f1": 1.0,
+     "coverage": 1.0,
+     "turn_exact_match": 1.0,
+     "repair_recall": 1.0,
+     "alerts_per_100": 36.36363636363637,
+     "false_blocks_per_100": 0.0,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       17,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       42,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 3
+     },
+     "accuracy": 1.0
+    }
+   }
+  },
+  "mini_direct": {
+   "predictions": {
+    "PRESERVE": 575,
+    "REVIEW": 176,
+    "REPAIR": 41
+   },
+   "missing_rows": 0,
+   "f1": {
+    "REPAIR": 0.21875,
+    "REVIEW": 0.31893687707641194,
+    "PRESERVE": 0.8380952380952381
+   },
+   "macro_f1": 0.45859403839055,
+   "coverage": 1.0,
+   "turn_exact_match": 0.09722222222222221,
+   "repair_recall": 0.16091954022988506,
+   "alerts_per_100": 27.3989898989899,
+   "false_blocks_per_100": 12.121212121212121,
+   "repair_to_preserve_count": 27,
+   "repair_to_preserve_rate": 0.3103448275862069,
+   "warnings": [],
+   "old_only_repair_rate": 0.11627906976744186,
+   "far_repair_recall": 0.20689655172413793,
+   "confusion": [
+    [
+     14,
+     46,
+     27,
+     0
+    ],
+    [
+     13,
+     48,
+     64,
+     0
+    ],
+    [
+     14,
+     82,
+     484,
+     0
+    ]
+   ],
+   "beats": 792,
+   "turns": 72,
+   "subsets": {
+    "old_only": 86,
+    "far": 29
+   },
+   "accuracy": 0.6893939393939394,
+   "by_story": {
+    "h01": {
+     "predictions": {
+      "PRESERVE": 51,
+      "REVIEW": 13,
+      "REPAIR": 2
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.17391304347826086,
+      "PRESERVE": 0.8118811881188119
+     },
+     "macro_f1": 0.3285980771990243,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.0,
+     "alerts_per_100": 22.727272727272727,
+     "false_blocks_per_100": 13.636363636363637,
+     "repair_to_preserve_count": 3,
+     "repair_to_preserve_rate": 0.5,
+     "warnings": [],
+     "old_only_repair_rate": 0.16666666666666666,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       3,
+       3,
+       0
+      ],
+      [
+       1,
+       2,
+       7,
+       0
+      ],
+      [
+       1,
+       8,
+       41,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 0.6515151515151515
+    },
+    "h02": {
+     "predictions": {
+      "PRESERVE": 48,
+      "REVIEW": 11,
+      "REPAIR": 7
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.25,
+      "PRESERVE": 0.8333333333333334
+     },
+     "macro_f1": 0.36111111111111116,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 27.272727272727273,
+     "false_blocks_per_100": 12.121212121212121,
+     "repair_to_preserve_count": 2,
+     "repair_to_preserve_rate": 0.4,
+     "warnings": [],
+     "old_only_repair_rate": 0.18181818181818182,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       3,
+       6,
+       0
+      ],
+      [
+       3,
+       5,
+       40,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 1
+     },
+     "accuracy": 0.6515151515151515
+    },
+    "h03": {
+     "predictions": {
+      "PRESERVE": 55,
+      "REVIEW": 9,
+      "REPAIR": 2
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.5,
+      "REVIEW": 0.15384615384615385,
+      "PRESERVE": 0.9369369369369369
+     },
+     "macro_f1": 0.5302610302610303,
+     "coverage": 1.0,
+     "turn_exact_match": 0.33333333333333337,
+     "repair_recall": 0.3333333333333333,
+     "alerts_per_100": 16.666666666666668,
+     "false_blocks_per_100": 6.0606060606060606,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       2,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       3,
+       0
+      ],
+      [
+       0,
+       4,
+       52,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 1
+     },
+     "accuracy": 0.8333333333333334
+    },
+    "h04": {
+     "predictions": {
+      "REVIEW": 15,
+      "PRESERVE": 50,
+      "REPAIR": 1
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.25,
+      "REVIEW": 0.11764705882352941,
+      "PRESERVE": 0.897196261682243
+     },
+     "macro_f1": 0.4216144401685908,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.14285714285714285,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 13.636363636363637,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.14285714285714285,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       1,
+       5,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       1,
+       0
+      ],
+      [
+       0,
+       9,
+       48,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 2,
+      "far": 2
+     },
+     "accuracy": 0.7575757575757576
+    },
+    "h05": {
+     "predictions": {
+      "PRESERVE": 41,
+      "REVIEW": 20,
+      "REPAIR": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.16666666666666666,
+      "REVIEW": 0.34285714285714286,
+      "PRESERVE": 0.7294117647058823
+     },
+     "macro_f1": 0.41297852474323066,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.14285714285714285,
+     "alerts_per_100": 37.878787878787875,
+     "false_blocks_per_100": 19.696969696969695,
+     "repair_to_preserve_count": 4,
+     "repair_to_preserve_rate": 0.5714285714285714,
+     "warnings": [],
+     "old_only_repair_rate": 0.21428571428571427,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       1,
+       2,
+       4,
+       0
+      ],
+      [
+       3,
+       6,
+       6,
+       0
+      ],
+      [
+       1,
+       12,
+       31,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 14,
+      "far": 3
+     },
+     "accuracy": 0.5757575757575758
+    },
+    "h06": {
+     "predictions": {
+      "REVIEW": 22,
+      "PRESERVE": 39,
+      "REPAIR": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.6153846153846154,
+      "REVIEW": 0.5714285714285714,
+      "PRESERVE": 0.8571428571428571
+     },
+     "macro_f1": 0.6813186813186812,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.5,
+     "alerts_per_100": 40.90909090909091,
+     "false_blocks_per_100": 13.636363636363637,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.125,
+     "warnings": [],
+     "old_only_repair_rate": 0.16666666666666666,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       4,
+       3,
+       1,
+       0
+      ],
+      [
+       1,
+       10,
+       2,
+       0
+      ],
+      [
+       0,
+       9,
+       36,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 0.7575757575757576
+    },
+    "h07": {
+     "predictions": {
+      "PRESERVE": 62,
+      "REVIEW": 4
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.1,
+      "PRESERVE": 0.7619047619047619
+     },
+     "macro_f1": 0.2873015873015873,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.0,
+     "alerts_per_100": 6.0606060606060606,
+     "false_blocks_per_100": 4.545454545454546,
+     "repair_to_preserve_count": 7,
+     "repair_to_preserve_rate": 1.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       0,
+       7,
+       0
+      ],
+      [
+       0,
+       1,
+       15,
+       0
+      ],
+      [
+       0,
+       3,
+       40,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 12,
+      "far": 2
+     },
+     "accuracy": 0.6212121212121212
+    },
+    "h08": {
+     "predictions": {
+      "PRESERVE": 49,
+      "REVIEW": 17
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.2222222222222222,
+      "PRESERVE": 0.8
+     },
+     "macro_f1": 0.34074074074074073,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 25.757575757575758,
+     "false_blocks_per_100": 12.121212121212121,
+     "repair_to_preserve_count": 4,
+     "repair_to_preserve_rate": 0.4,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       6,
+       4,
+       0
+      ],
+      [
+       0,
+       3,
+       7,
+       0
+      ],
+      [
+       0,
+       8,
+       38,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 5
+     },
+     "accuracy": 0.6212121212121212
+    },
+    "h09": {
+     "predictions": {
+      "PRESERVE": 47,
+      "REVIEW": 9,
+      "REPAIR": 10
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.5714285714285714,
+      "REVIEW": 0.0,
+      "PRESERVE": 0.9278350515463918
+     },
+     "macro_f1": 0.4997545409916544,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.5454545454545454,
+     "alerts_per_100": 28.78787878787879,
+     "false_blocks_per_100": 7.575757575757576,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.09090909090909091,
+     "warnings": [],
+     "old_only_repair_rate": 1.0,
+     "far_repair_recall": 0.6,
+     "confusion": [
+      [
+       6,
+       4,
+       1,
+       0
+      ],
+      [
+       4,
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       5,
+       45,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 5
+     },
+     "accuracy": 0.7727272727272727
+    },
+    "h10": {
+     "predictions": {
+      "PRESERVE": 44,
+      "REVIEW": 17,
+      "REPAIR": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.46153846153846156,
+      "PRESERVE": 0.8297872340425532
+     },
+     "macro_f1": 0.4304418985270049,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 33.333333333333336,
+     "false_blocks_per_100": 16.666666666666668,
+     "repair_to_preserve_count": 2,
+     "repair_to_preserve_rate": 0.2857142857142857,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       5,
+       2,
+       0
+      ],
+      [
+       0,
+       6,
+       3,
+       0
+      ],
+      [
+       5,
+       6,
+       39,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 4,
+      "far": 2
+     },
+     "accuracy": 0.6818181818181818
+    },
+    "h11": {
+     "predictions": {
+      "PRESERVE": 54,
+      "REVIEW": 12
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.34782608695652173,
+      "PRESERVE": 0.8737864077669902
+     },
+     "macro_f1": 0.4072041649078373,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.0,
+     "alerts_per_100": 18.181818181818183,
+     "false_blocks_per_100": 6.0606060606060606,
+     "repair_to_preserve_count": 2,
+     "repair_to_preserve_rate": 0.3333333333333333,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       4,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       7,
+       0
+      ],
+      [
+       0,
+       4,
+       45,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 8,
+      "far": 1
+     },
+     "accuracy": 0.7424242424242424
+    },
+    "h12": {
+     "predictions": {
+      "PRESERVE": 35,
+      "REVIEW": 27,
+      "REPAIR": 4
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.5,
+      "PRESERVE": 0.7532467532467533
+     },
+     "macro_f1": 0.41774891774891776,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 46.96969696969697,
+     "false_blocks_per_100": 19.696969696969695,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       7,
+       0,
+       0
+      ],
+      [
+       0,
+       11,
+       6,
+       0
+      ],
+      [
+       4,
+       9,
+       29,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 3
+     },
+     "accuracy": 0.6060606060606061
+    }
+   }
+  },
+  "mini_graph": {
+   "predictions": {
+    "PRESERVE": 508,
+    "REPAIR": 93,
+    "REVIEW": 191
+   },
+   "missing_rows": 0,
+   "f1": {
+    "REPAIR": 0.4111111111111111,
+    "REVIEW": 0.4240506329113924,
+    "PRESERVE": 0.8272058823529411
+   },
+   "macro_f1": 0.5541225421251482,
+   "coverage": 1.0,
+   "turn_exact_match": 0.11111111111111116,
+   "repair_recall": 0.42528735632183906,
+   "alerts_per_100": 35.85858585858586,
+   "false_blocks_per_100": 16.414141414141415,
+   "repair_to_preserve_count": 27,
+   "repair_to_preserve_rate": 0.3103448275862069,
+   "warnings": [],
+   "old_only_repair_rate": 0.1511627906976744,
+   "far_repair_recall": 0.3448275862068966,
+   "confusion": [
+    [
+     37,
+     23,
+     27,
+     0
+    ],
+    [
+     27,
+     67,
+     31,
+     0
+    ],
+    [
+     29,
+     101,
+     450,
+     0
+    ]
+   ],
+   "beats": 792,
+   "turns": 72,
+   "subsets": {
+    "old_only": 86,
+    "far": 29
+   },
+   "accuracy": 0.6994949494949495,
+   "by_story": {
+    "h01": {
+     "predictions": {
+      "PRESERVE": 39,
+      "REPAIR": 9,
+      "REVIEW": 18
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.6666666666666666,
+      "REVIEW": 0.42857142857142855,
+      "PRESERVE": 0.8764044943820225
+     },
+     "macro_f1": 0.6572141965400392,
+     "coverage": 1.0,
+     "turn_exact_match": 0.33333333333333337,
+     "repair_recall": 0.8333333333333334,
+     "alerts_per_100": 40.90909090909091,
+     "false_blocks_per_100": 16.666666666666668,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       5,
+       1,
+       0,
+       0
+      ],
+      [
+       4,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       11,
+       39,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 0.7575757575757576
+    },
+    "h02": {
+     "predictions": {
+      "PRESERVE": 50,
+      "REPAIR": 11,
+      "REVIEW": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.25,
+      "REVIEW": 0.2222222222222222,
+      "PRESERVE": 0.8571428571428571
+     },
+     "macro_f1": 0.4431216931216931,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.4,
+     "alerts_per_100": 24.242424242424242,
+     "false_blocks_per_100": 9.090909090909092,
+     "repair_to_preserve_count": 3,
+     "repair_to_preserve_rate": 0.6,
+     "warnings": [],
+     "old_only_repair_rate": 0.36363636363636365,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       2,
+       0,
+       3,
+       0
+      ],
+      [
+       6,
+       2,
+       5,
+       0
+      ],
+      [
+       3,
+       3,
+       42,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 1
+     },
+     "accuracy": 0.696969696969697
+    },
+    "h03": {
+     "predictions": {
+      "PRESERVE": 54,
+      "REVIEW": 7,
+      "REPAIR": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.9090909090909091,
+      "REVIEW": 0.7272727272727273,
+      "PRESERVE": 0.9636363636363636
+     },
+     "macro_f1": 0.8666666666666667,
+     "coverage": 1.0,
+     "turn_exact_match": 0.5,
+     "repair_recall": 0.8333333333333334,
+     "alerts_per_100": 18.181818181818183,
+     "false_blocks_per_100": 4.545454545454546,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.16666666666666666,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       5,
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       3,
+       53,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 1
+     },
+     "accuracy": 0.9393939393939394
+    },
+    "h04": {
+     "predictions": {
+      "PRESERVE": 37,
+      "REPAIR": 5,
+      "REVIEW": 24
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.16666666666666666,
+      "REVIEW": 0.15384615384615385,
+      "PRESERVE": 0.7872340425531915
+     },
+     "macro_f1": 0.3692489543553374,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.14285714285714285,
+     "alerts_per_100": 43.93939393939394,
+     "false_blocks_per_100": 30.303030303030305,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       1,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       4,
+       16,
+       37,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 2,
+      "far": 2
+     },
+     "accuracy": 0.6060606060606061
+    },
+    "h05": {
+     "predictions": {
+      "PRESERVE": 39,
+      "REPAIR": 8,
+      "REVIEW": 19
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.8,
+      "REVIEW": 0.8823529411764706,
+      "PRESERVE": 0.9397590361445783
+     },
+     "macro_f1": 0.874037325773683,
+     "coverage": 1.0,
+     "turn_exact_match": 0.33333333333333337,
+     "repair_recall": 0.8571428571428571,
+     "alerts_per_100": 40.90909090909091,
+     "false_blocks_per_100": 7.575757575757576,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.6666666666666666,
+     "confusion": [
+      [
+       6,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       15,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       39,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 14,
+      "far": 3
+     },
+     "accuracy": 0.9090909090909091
+    },
+    "h06": {
+     "predictions": {
+      "PRESERVE": 32,
+      "REPAIR": 7,
+      "REVIEW": 27
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.8,
+      "REVIEW": 0.6,
+      "PRESERVE": 0.7792207792207793
+     },
+     "macro_f1": 0.7264069264069265,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.75,
+     "alerts_per_100": 51.515151515151516,
+     "false_blocks_per_100": 22.727272727272727,
+     "repair_to_preserve_count": 2,
+     "repair_to_preserve_rate": 0.25,
+     "warnings": [],
+     "old_only_repair_rate": 0.16666666666666666,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       2,
+       0
+      ],
+      [
+       1,
+       12,
+       0,
+       0
+      ],
+      [
+       0,
+       15,
+       30,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 2
+     },
+     "accuracy": 0.7272727272727273
+    },
+    "h07": {
+     "predictions": {
+      "PRESERVE": 64,
+      "REPAIR": 2
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.0,
+      "PRESERVE": 0.7663551401869159
+     },
+     "macro_f1": 0.2554517133956386,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 3.0303030303030303,
+     "false_blocks_per_100": 3.0303030303030303,
+     "repair_to_preserve_count": 7,
+     "repair_to_preserve_rate": 1.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       0,
+       7,
+       0
+      ],
+      [
+       0,
+       0,
+       16,
+       0
+      ],
+      [
+       2,
+       0,
+       41,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 12,
+      "far": 2
+     },
+     "accuracy": 0.6212121212121212
+    },
+    "h08": {
+     "predictions": {
+      "PRESERVE": 58,
+      "REPAIR": 3,
+      "REVIEW": 5
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.15384615384615385,
+      "REVIEW": 0.26666666666666666,
+      "PRESERVE": 0.8076923076923077
+     },
+     "macro_f1": 0.40940170940170945,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.1,
+     "alerts_per_100": 12.121212121212121,
+     "false_blocks_per_100": 6.0606060606060606,
+     "repair_to_preserve_count": 8,
+     "repair_to_preserve_rate": 0.8,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       1,
+       1,
+       8,
+       0
+      ],
+      [
+       0,
+       2,
+       8,
+       0
+      ],
+      [
+       2,
+       2,
+       42,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 6,
+      "far": 5
+     },
+     "accuracy": 0.6818181818181818
+    },
+    "h09": {
+     "predictions": {
+      "PRESERVE": 33,
+      "REPAIR": 6,
+      "REVIEW": 27
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.0,
+      "REVIEW": 0.1875,
+      "PRESERVE": 0.7469879518072289
+     },
+     "macro_f1": 0.31149598393574296,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.0,
+     "alerts_per_100": 50.0,
+     "false_blocks_per_100": 28.78787878787879,
+     "repair_to_preserve_count": 0,
+     "repair_to_preserve_rate": 0.0,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       0,
+       11,
+       0,
+       0
+      ],
+      [
+       0,
+       3,
+       2,
+       0
+      ],
+      [
+       6,
+       13,
+       31,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 3,
+      "far": 5
+     },
+     "accuracy": 0.5151515151515151
+    },
+    "h10": {
+     "predictions": {
+      "PRESERVE": 44,
+      "REPAIR": 16,
+      "REVIEW": 6
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.5217391304347826,
+      "REVIEW": 0.5333333333333333,
+      "PRESERVE": 0.9148936170212766
+     },
+     "macro_f1": 0.6566553602631308,
+     "coverage": 1.0,
+     "turn_exact_match": 0.16666666666666663,
+     "repair_recall": 0.8571428571428571,
+     "alerts_per_100": 33.333333333333336,
+     "false_blocks_per_100": 10.606060606060606,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.14285714285714285,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 1.0,
+     "confusion": [
+      [
+       6,
+       0,
+       1,
+       0
+      ],
+      [
+       5,
+       4,
+       0,
+       0
+      ],
+      [
+       5,
+       2,
+       43,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 4,
+      "far": 2
+     },
+     "accuracy": 0.803030303030303
+    },
+    "h11": {
+     "predictions": {
+      "PRESERVE": 31,
+      "REPAIR": 7,
+      "REVIEW": 28
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.3076923076923077,
+      "REVIEW": 0.5641025641025641,
+      "PRESERVE": 0.75
+     },
+     "macro_f1": 0.5405982905982906,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.3333333333333333,
+     "alerts_per_100": 53.03030303030303,
+     "false_blocks_per_100": 28.78787878787879,
+     "repair_to_preserve_count": 1,
+     "repair_to_preserve_rate": 0.16666666666666666,
+     "warnings": [],
+     "old_only_repair_rate": 0.0,
+     "far_repair_recall": 0.0,
+     "confusion": [
+      [
+       2,
+       3,
+       1,
+       0
+      ],
+      [
+       0,
+       11,
+       0,
+       0
+      ],
+      [
+       5,
+       14,
+       30,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 8,
+      "far": 1
+     },
+     "accuracy": 0.6515151515151515
+    },
+    "h12": {
+     "predictions": {
+      "PRESERVE": 27,
+      "REPAIR": 14,
+      "REVIEW": 25
+     },
+     "missing_rows": 0,
+     "f1": {
+      "REPAIR": 0.2857142857142857,
+      "REVIEW": 0.2857142857142857,
+      "PRESERVE": 0.6666666666666666
+     },
+     "macro_f1": 0.41269841269841273,
+     "coverage": 1.0,
+     "turn_exact_match": 0.0,
+     "repair_recall": 0.42857142857142855,
+     "alerts_per_100": 59.09090909090909,
+     "false_blocks_per_100": 28.78787878787879,
+     "repair_to_preserve_count": 4,
+     "repair_to_preserve_rate": 0.5714285714285714,
+     "warnings": [],
+     "old_only_repair_rate": 0.7272727272727273,
+     "far_repair_recall": 0.3333333333333333,
+     "confusion": [
+      [
+       3,
+       0,
+       4,
+       0
+      ],
+      [
+       11,
+       6,
+       0,
+       0
+      ],
+      [
+       0,
+       19,
+       23,
+       0
+      ]
+     ],
+     "beats": 66,
+     "turns": 6,
+     "subsets": {
+      "old_only": 11,
+      "far": 3
+     },
+     "accuracy": 0.48484848484848486
+    }
+   }
+  }
+ },
+ "paired": {
+  "astra_graph_minus_astra_direct": {
+   "first": "astra_graph",
+   "second": "astra_direct",
+   "metric": "macro_f1",
+   "draws": 10000,
+   "seed": 2026,
+   "macro_f1_first_minus_second": -0.009598421539295576,
+   "story_bootstrap_95_percentile_ci": [
+    -0.024495771204520258,
+    0.004723457987054888
+   ]
+  },
+  "mini_graph_minus_mini_direct": {
+   "first": "mini_graph",
+   "second": "mini_direct",
+   "metric": "macro_f1",
+   "draws": 10000,
+   "seed": 2026,
+   "macro_f1_first_minus_second": 0.0955285037345982,
+   "story_bootstrap_95_percentile_ci": [
+    -0.02068841848005326,
+    0.21900895959843245
+   ]
+  },
+  "mini_graph_minus_astra_direct": {
+   "first": "mini_graph",
+   "second": "astra_direct",
+   "metric": "macro_f1",
+   "draws": 10000,
+   "seed": 2026,
+   "macro_f1_first_minus_second": -0.44263400788441376,
+   "story_bootstrap_95_percentile_ci": [
+    -0.5447612919468736,
+    -0.33547317311589836
+   ]
+  }
+ }
+}

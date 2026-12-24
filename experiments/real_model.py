@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
+from functools import lru_cache
 
 from storygraph.clue_schema import digest
 
@@ -33,8 +33,25 @@ def utc():
     return datetime.now(timezone.utc).isoformat()
 
 
+@lru_cache(maxsize=2)
+def archive(split):
+    path = ROOT / 'cluemend-live' / split / 'replay.jsonl'
+    if not path.exists():
+        return {}
+    records = {}
+    with path.open(encoding='utf8') as f:
+        for line in f:
+            item = json.loads(line)
+            key = item['path']
+            if key in records:
+                raise ValueError(f'Duplicate response {key}')
+            records[key] = item
+    return records
+
+
 class Client:
     def __init__(self, split, model, method, story, live=False):
+        self.split = split
         self.root = CACHE / split / model / method / story
         self.model = MODELS[model]
         self.live = live
@@ -47,11 +64,14 @@ class Client:
             response_format=dict(type='json_schema', json_schema=dict(name='result', strict=True, schema=schema)))
         for attempt in range(3):
             f = self.root / f'{name}.{attempt}.json'
-            if f.exists():
-                record = json.loads(f.read_text(encoding='utf8'))
+            bundle = archive(self.split) if not self.live else {}
+            if bundle or f.exists():
+                record = (bundle[f.relative_to(CACHE / self.split).as_posix()] if bundle
+                          else json.loads(f.read_text(encoding='utf8')))
                 if record['hash'] != digest(body):
-                    raise ValueError(f'Input mismatch, preserve existing responses: {name}')
+                    raise RuntimeError(f'Input mismatch, preserve existing responses: {name}')
             elif self.live:
+                import httpx
                 if not os.getenv('OPENAI_API_KEY'):
                     raise RuntimeError('Missing OPENAI_API_KEY')
                 record = dict(hash=digest(body), requested=self.model, start=utc(), usage={})

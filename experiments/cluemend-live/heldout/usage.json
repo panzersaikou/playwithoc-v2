@@ -1,0 +1,251 @@
+{
+ "total": {
+  "calls": 408,
+  "unreported": 0,
+  "prompt": 439049,
+  "cached": 7168,
+  "output": 45168,
+  "total": 484217,
+  "retry": 15,
+  "uncached": 431881,
+  "billed_usd": null
+ },
+ "arms": {
+  "astra_direct": {
+   "calls": 72,
+   "unreported": 0,
+   "prompt": 63649,
+   "cached": 0,
+   "output": 5971,
+   "total": 69620,
+   "retry": 0,
+   "uncached": 63649,
+   "billed_usd": null,
+   "stages": {
+    "initial": {
+     "calls": 0,
+     "unreported": 0,
+     "prompt": 0,
+     "cached": 0,
+     "output": 0,
+     "total": 0,
+     "retry": 0,
+     "uncached": 0,
+     "billed_usd": null
+    },
+    "edits": {
+     "calls": 72,
+     "unreported": 0,
+     "prompt": 63649,
+     "cached": 0,
+     "output": 5971,
+     "total": 69620,
+     "retry": 0,
+     "uncached": 63649,
+     "billed_usd": null
+    },
+    "retry_subset": {
+     "calls": 0,
+     "unreported": 0,
+     "prompt": 0,
+     "cached": 0,
+     "output": 0,
+     "total": 0,
+     "retry": 0,
+     "uncached": 0,
+     "billed_usd": null
+    }
+   },
+   "cumulative": [
+    0,
+    11459,
+    23069,
+    34656,
+    46366,
+    57971,
+    69620
+   ],
+   "turn_request_seconds": {
+    "50": 2.669,
+    "95": 3.704
+   }
+  },
+  "astra_graph": {
+   "calls": 118,
+   "unreported": 0,
+   "prompt": 148489,
+   "cached": 0,
+   "output": 18940,
+   "total": 167429,
+   "retry": 0,
+   "uncached": 148489,
+   "billed_usd": null,
+   "stages": {
+    "initial": {
+     "calls": 12,
+     "unreported": 0,
+     "prompt": 12447,
+     "cached": 0,
+     "output": 9515,
+     "total": 21962,
+     "retry": 0,
+     "uncached": 12447,
+     "billed_usd": null
+    },
+    "edits": {
+     "calls": 106,
+     "unreported": 0,
+     "prompt": 136042,
+     "cached": 0,
+     "output": 9425,
+     "total": 145467,
+     "retry": 0,
+     "uncached": 136042,
+     "billed_usd": null
+    },
+    "retry_subset": {
+     "calls": 0,
+     "unreported": 0,
+     "prompt": 0,
+     "cached": 0,
+     "output": 0,
+     "total": 0,
+     "retry": 0,
+     "uncached": 0,
+     "billed_usd": null
+    }
+   },
+   "cumulative": [
+    21962,
+    47893,
+    70048,
+    91611,
+    116447,
+    144053,
+    167429
+   ],
+   "turn_request_seconds": {
+    "50": 2.886,
+    "95": 10.827
+   }
+  },
+  "mini_direct": {
+   "calls": 72,
+   "unreported": 0,
+   "prompt": 63721,
+   "cached": 0,
+   "output": 4607,
+   "total": 68328,
+   "retry": 0,
+   "uncached": 63721,
+   "billed_usd": null,
+   "stages": {
+    "initial": {
+     "calls": 0,
+     "unreported": 0,
+     "prompt": 0,
+     "cached": 0,
+     "output": 0,
+     "total": 0,
+     "retry": 0,
+     "uncached": 0,
+     "billed_usd": null
+    },
+    "edits": {
+     "calls": 72,
+     "unreported": 0,
+     "prompt": 63721,
+     "cached": 0,
+     "output": 4607,
+     "total": 68328,
+     "retry": 0,
+     "uncached": 63721,
+     "billed_usd": null
+    },
+    "retry_subset": {
+     "calls": 0,
+     "unreported": 0,
+     "prompt": 0,
+     "cached": 0,
+     "output": 0,
+     "total": 0,
+     "retry": 0,
+     "uncached": 0,
+     "billed_usd": null
+    }
+   },
+   "cumulative": [
+    0,
+    11305,
+    22668,
+    34037,
+    45467,
+    56890,
+    68328
+   ],
+   "turn_request_seconds": {
+    "50": 1.442,
+    "95": 1.683
+   }
+  },
+  "mini_graph": {
+   "calls": 146,
+   "unreported": 0,
+   "prompt": 163190,
+   "cached": 7168,
+   "output": 15650,
+   "total": 178840,
+   "retry": 15,
+   "uncached": 156022,
+   "billed_usd": null,
+   "stages": {
+    "initial": {
+     "calls": 16,
+     "unreported": 0,
+     "prompt": 18836,
+     "cached": 0,
+     "output": 8914,
+     "total": 27750,
+     "retry": 4,
+     "uncached": 18836,
+     "billed_usd": null
+    },
+    "edits": {
+     "calls": 130,
+     "unreported": 0,
+     "prompt": 144354,
+     "cached": 7168,
+     "output": 6736,
+     "total": 151090,
+     "retry": 11,
+     "uncached": 137186,
+     "billed_usd": null
+    },
+    "retry_subset": {
+     "calls": 15,
+     "unreported": 0,
+     "prompt": 19499,
+     "cached": 3072,
+     "output": 3048,
+     "total": 22547,
+     "retry": 15,
+     "uncached": 16427,
+     "billed_usd": null
+    }
+   },
+   "cumulative": [
+    27750,
+    57651,
+    82105,
+    106614,
+    128734,
+    156739,
+    178840
+   ],
+   "turn_request_seconds": {
+    "50": 2.257,
+    "95": 6.216
+   }
+  }
+ }
+}

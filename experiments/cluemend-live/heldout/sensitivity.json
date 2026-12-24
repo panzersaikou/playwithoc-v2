@@ -1,0 +1,75 @@
+{
+ "first_recovery_turn": {
+  "h03": 1,
+  "h05": 5,
+  "h09": 1
+ },
+ "unaffected_stories": {
+  "astra_direct": {
+   "n": 594,
+   "macro_f1": 1.0,
+   "completed": 594
+  },
+  "astra_graph": {
+   "n": 594,
+   "macro_f1": 0.9834506388998401,
+   "completed": 594
+  },
+  "mini_direct": {
+   "n": 594,
+   "macro_f1": 0.4280082806438555,
+   "completed": 594
+  },
+  "mini_graph": {
+   "n": 594,
+   "macro_f1": 0.5205166002214489,
+   "completed": 594
+  }
+ },
+ "mini_graph_if_abstain_from_first_recovery": {
+  "n": 792,
+  "macro_f1": 0.49745998277063497,
+  "completed": 638
+ },
+ "required_transition_order": [
+  "REPAIR",
+  "REVIEW",
+  "PRESERVE"
+ ],
+ "required_from_direct_to_graph": {
+  "mini": [
+   [
+    7,
+    7,
+    0
+   ],
+   [
+    21,
+    11,
+    14
+   ],
+   [
+    9,
+    5,
+    13
+   ]
+  ],
+  "astra": [
+   [
+    85,
+    2,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ }
+}

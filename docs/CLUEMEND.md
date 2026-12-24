@@ -1,5 +1,7 @@
 # Cluemend v3.0 / v3.1　连续修订与证据复用
 
+**[查看后续真实模型预试](../experiments/cluemend-live/README.md)**　12 篇、72 轮，含 GPT-4.1 mini 和 6.3 Astra 的全文直读与 Cluemend 对照，以及逐请求用量。
+
 [查看实验表和局限](../experiments/CLUEMEND.md) · [工作区](../storygraph/cluemend.py) · [查询刷新](../storygraph/clue_refresh.py) · [配对回放](../storygraph/clue_scope.py)
 
 研究入口与 v2.3 并存。原有工作区和数据库格式未修改，网页上的复核优先级仍采用原逻辑。当前 v3 支持单段正文替换、版本内推理和接受或拒绝提案。它不会替作者改写后文，也不会自动写回原故事。基线为 `ae8968f`，本地标签 `v2.3-preserved`。

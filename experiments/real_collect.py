@@ -6,7 +6,7 @@ from .real_graph import graph
 from .real_model import MODELS, ROOT, save
 
 
-def collect(split):
+def replay(split):
     rows = []
     dataset = cases(split)
     assert len(dataset) == {'dev': 2, 'heldout': 12}[split]
@@ -19,6 +19,11 @@ def collect(split):
                     expected = {str(i) for i in range(1, len(case['beats'])+1) if i != edit['target']}
                     assert t == row['turn'] and set(row['labels']) == expected
                     rows.append(dict(story=case['story'], model=model, method=run.__name__, **row))
+    return rows
+
+
+def collect(split):
+    rows = replay(split)
     save(ROOT / 'cluemend-live' / split / 'predictions.json', rows)
     print(split, len(rows), 'method-turns', sum(len(r['labels']) for r in rows), 'predictions')
 
