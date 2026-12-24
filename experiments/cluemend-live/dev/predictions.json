@@ -1,0 +1,1586 @@
+[
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 1,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REPAIR",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 2,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REVIEW",
+   "5": "REVIEW",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REPAIR",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 4,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REVIEW",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REVIEW"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "direct",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 1,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REPAIR",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1"
+   ],
+   "reused": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "cf30df11e5776d1ac46e46a3ebb25bdef34106c777b96346e1353a20b6d367b5",
+  "replays": 4
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 2,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1"
+   ],
+   "reused": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "40e48be15f6d481e78ead16432b2db37638bf182690ba67796c2af3519416df4",
+  "replays": 4
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REVIEW",
+   "5": "REVIEW",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REPAIR",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "6",
+    "7",
+    "9"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "8",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "text",
+    "7": "context",
+    "8": "unchanged",
+    "9": "context",
+    "10": "unchanged"
+   }
+  },
+  "parent": "40e48be15f6d481e78ead16432b2db37638bf182690ba67796c2af3519416df4",
+  "replays": 2
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 4,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REVIEW",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1"
+   ],
+   "reused": [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "b584fe4e914f48ef75cb7c88f3268b04e5cce6c1868027ddaff23d721c62d51f",
+  "replays": 4
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REVIEW"
+  },
+  "update": {
+   "extracted": [
+    "10"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "text"
+   }
+  },
+  "parent": "fd2e95e8355c813ae8aefcb18b53e4728a264e67f217272d2cb5758f90bcfb2f",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "astra",
+  "method": "graph",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "6",
+    "7",
+    "9"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "8",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "text",
+    "7": "context",
+    "8": "unchanged",
+    "9": "context",
+    "10": "unchanged"
+   }
+  },
+  "parent": "fd2e95e8355c813ae8aefcb18b53e4728a264e67f217272d2cb5758f90bcfb2f",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 1,
+  "labels": {
+   "2": "REVIEW",
+   "3": "REVIEW",
+   "4": "REVIEW",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 2,
+  "labels": {
+   "2": "REVIEW",
+   "3": "REVIEW",
+   "4": "REVIEW",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 4,
+  "labels": {
+   "2": "REVIEW",
+   "3": "REVIEW",
+   "4": "REVIEW",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "direct",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "REVIEW",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 1,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "REPAIR",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "reused": [
+    "2",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "context",
+    "4": "context",
+    "5": "context",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "d43881df103d3c1b37b629c08ef24c989bdf2ad46da5f8966e469a3bec58c406",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 2,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "REVIEW",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "reused": [
+    "2",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "context",
+    "4": "context",
+    "5": "context",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "5243bddefa944e2b017711471afd84cc21c2b9eccedbb3a67e6c31dd1d46b985",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "REVIEW",
+   "7": "REPAIR",
+   "8": "REPAIR",
+   "9": "REPAIR",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "6",
+    "7"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "text",
+    "7": "context",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "5243bddefa944e2b017711471afd84cc21c2b9eccedbb3a67e6c31dd1d46b985",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 4,
+  "labels": {
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "REVIEW",
+   "8": "REVIEW",
+   "9": "REVIEW",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "reused": [
+    "2",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "text",
+    "2": "unchanged",
+    "3": "context",
+    "4": "context",
+    "5": "context",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "7c880151daef3f09d6720dcedf40909989e8fba83a3fe783a11edc98690dc8b0",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "REVIEW",
+   "8": "REVIEW",
+   "9": "REVIEW"
+  },
+  "update": {
+   "extracted": [
+    "10"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "text"
+   }
+  },
+  "parent": "7e7dd48ba378cd580e2cc8667f0da77fca50c93de5b2a9339a719fe9c2b18a73",
+  "replays": 1
+ },
+ {
+  "story": "dev_A",
+  "model": "mini",
+  "method": "graph",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "7": "REVIEW",
+   "8": "REVIEW",
+   "9": "REVIEW",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "6",
+    "7"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "text",
+    "7": "context",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "7e7dd48ba378cd580e2cc8667f0da77fca50c93de5b2a9339a719fe9c2b18a73",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 1,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REPAIR",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 2,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "REVIEW",
+   "3": "REVIEW",
+   "5": "PRESERVE",
+   "6": "REVIEW",
+   "7": "PRESERVE",
+   "8": "REVIEW",
+   "9": "PRESERVE",
+   "10": "REVIEW"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 4,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "PRESERVE",
+   "6": "REPAIR",
+   "7": "PRESERVE",
+   "8": "REPAIR",
+   "9": "PRESERVE",
+   "10": "REPAIR"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REVIEW",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "direct",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 1,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REPAIR",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "61edce855d65797b16906df4951e096181d68f972ebe55fdb9a2ed765898db3a",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 2,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "REVIEW",
+   "5": "PRESERVE",
+   "6": "REVIEW",
+   "7": "PRESERVE",
+   "8": "REVIEW",
+   "9": "PRESERVE",
+   "10": "REVIEW"
+  },
+  "update": {
+   "extracted": [
+    "4",
+    "6"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "text",
+    "5": "unchanged",
+    "6": "context",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "31b437b9ead7a96fbbc024866129989efafc164003e52b9bfeb2a00ebdbe0e34",
+  "replays": 2
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "3"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "text",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "31b437b9ead7a96fbbc024866129989efafc164003e52b9bfeb2a00ebdbe0e34",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 4,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "PRESERVE",
+   "6": "REPAIR",
+   "7": "PRESERVE",
+   "8": "REPAIR",
+   "9": "PRESERVE",
+   "10": "REPAIR"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "b24a6d8286dd71d18face7f900d7b2e35422306fe8ab3457257816e8b4b22973",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REVIEW",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "4c4703e00a86bdf15c2ea2f7397ffe21e3055f270bbae3ebe2f82fa9f9fb2e0f",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "astra",
+  "method": "graph",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "4c4703e00a86bdf15c2ea2f7397ffe21e3055f270bbae3ebe2f82fa9f9fb2e0f",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 1,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REVIEW",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 2,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 4,
+  "labels": {
+   "1": "REPAIR",
+   "3": "REPAIR",
+   "4": "REPAIR",
+   "5": "PRESERVE",
+   "6": "REPAIR",
+   "7": "REPAIR",
+   "8": "REPAIR",
+   "9": "PRESERVE",
+   "10": "REPAIR"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REVIEW",
+   "4": "REVIEW",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "direct",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "REVIEW",
+   "4": "REVIEW",
+   "5": "PRESERVE",
+   "6": "REVIEW",
+   "7": "PRESERVE",
+   "8": "REVIEW",
+   "9": "PRESERVE",
+   "10": "REVIEW"
+  }
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 1,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "639e59085e79a3194b2df185dd7d9854d1761a1b99bf1013cb56cc1661d32868",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 2,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "3": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "REPAIR",
+   "7": "PRESERVE",
+   "8": "REPAIR",
+   "9": "PRESERVE",
+   "10": "REPAIR"
+  },
+  "update": {
+   "extracted": [
+    "4"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "3",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "unchanged",
+    "4": "text",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "77d4fb18f00815609ddfc27fb602403241c4f55be800a76e1228f0ec1a7ca46d",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 3,
+  "labels": {
+   "1": "PRESERVE",
+   "2": "PRESERVE",
+   "4": "PRESERVE",
+   "5": "PRESERVE",
+   "6": "PRESERVE",
+   "7": "PRESERVE",
+   "8": "PRESERVE",
+   "9": "PRESERVE",
+   "10": "PRESERVE"
+  },
+  "update": {
+   "extracted": [
+    "3"
+   ],
+   "reused": [
+    "1",
+    "2",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "unchanged",
+    "3": "text",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "77d4fb18f00815609ddfc27fb602403241c4f55be800a76e1228f0ec1a7ca46d",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 4,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REPAIR",
+   "5": "PRESERVE",
+   "6": "REPAIR",
+   "7": "PRESERVE",
+   "8": "REPAIR",
+   "9": "PRESERVE",
+   "10": "REPAIR"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "0b38052827e0ee43d2a6cba31f742ab23fb7b37b9b5c0a86237d91b061eba8c2",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 5,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REVIEW",
+   "5": "PRESERVE",
+   "6": "REVIEW",
+   "7": "PRESERVE",
+   "8": "REVIEW",
+   "9": "PRESERVE",
+   "10": "REVIEW"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "34fc4fd4ad56b00287007fb86f71ae0c1a0bb7bd15a44fbe01616c60c04f6f69",
+  "replays": 1
+ },
+ {
+  "story": "dev_B",
+  "model": "mini",
+  "method": "graph",
+  "turn": 6,
+  "labels": {
+   "1": "PRESERVE",
+   "3": "PRESERVE",
+   "4": "REVIEW",
+   "5": "PRESERVE",
+   "6": "REVIEW",
+   "7": "PRESERVE",
+   "8": "REVIEW",
+   "9": "PRESERVE",
+   "10": "REVIEW"
+  },
+  "update": {
+   "extracted": [
+    "2"
+   ],
+   "reused": [
+    "1",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ],
+   "corrected": [],
+   "discarded_corrections": [],
+   "reasons": {
+    "1": "unchanged",
+    "2": "text",
+    "3": "unchanged",
+    "4": "unchanged",
+    "5": "unchanged",
+    "6": "unchanged",
+    "7": "unchanged",
+    "8": "unchanged",
+    "9": "unchanged",
+    "10": "unchanged"
+   }
+  },
+  "parent": "34fc4fd4ad56b00287007fb86f71ae0c1a0bb7bd15a44fbe01616c60c04f6f69",
+  "replays": 1
+ }
+]
